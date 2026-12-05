@@ -1,0 +1,4247 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JTM BANGLADESH PRESENTATION — ছাত্র ও হাজিরা ব্যবস্থাপনা পোর্টাল</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+  <style>
+    :root {
+      --primary: #0f4c3a;
+      --primary-light: #166951;
+      --accent: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #ca8a04;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans Bengali', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .urdu-text {
+      font-family: 'Noto Nastaliq Urdu', serif;
+      direction: rtl;
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, #093326 100%);
+      color: #fff;
+      width: 100%;
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .brand { flex: 1 1 260px; min-width: 0; }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; word-break: break-word; }
+    .brand p { font-size: 0.85rem; color: #cbd5e1; }
+    .user-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .badge {
+      background: rgba(255,255,255,0.15);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    main { flex: 1; max-width: 1420px; width: 100%; margin: 24px auto; padding: 0 20px; }
+    .hidden { display: none !important; }
+
+    .login-wrapper {
+      max-width: 960px;
+      margin: 36px auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+    .login-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 32px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+      border-top: 5px solid var(--primary);
+    }
+    .login-card.subadmin-card { border-top-color: var(--accent); }
+    .login-card h2 { font-size: 1.3rem; margin-bottom: 6px; color: var(--primary); }
+    .login-card.subadmin-card h2 { color: #b45309; }
+    .login-card p.desc { font-size: 0.9rem; color: var(--muted); margin-bottom: 20px; }
+
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    textarea { resize: vertical; min-height: 100px; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.1);
+    }
+
+    .password-input-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .password-input-row input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .toggle-pass-btn {
+      flex: 0 0 auto;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .toggle-pass-btn:hover { background: #e2e8f0; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 6px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-info { background: #0284c7; color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-full { width: 100%; }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-decoration: underline;
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    .toolbar {
+      background: var(--card);
+      padding: 18px 22px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 14px;
+      flex: 1 1 320px;
+    }
+    .filter-item { min-width: 190px; flex: 1 1 190px; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .app-count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #dc2626;
+      color: #fff;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-left: 2px;
+    }
+
+    .excel-box {
+      background: #f0fdf4;
+      border: 1px dashed #16a34a;
+      border-radius: 12px;
+      padding: 16px 22px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .excel-box h4 { color: #166534; font-size: 0.98rem; margin-bottom: 3px; }
+    .excel-box p { color: #15803d; font-size: 0.84rem; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--card);
+      padding: 16px 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      border-left: 4px solid var(--primary);
+    }
+    .stat-card h4 { font-size: 0.83rem; color: var(--muted); font-weight: 600; }
+    .stat-card .num { font-size: 1.65rem; font-weight: 700; margin-top: 4px; }
+
+    .panel {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+      margin-bottom: 22px;
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-header h3 { font-size: 1.1rem; color: var(--primary); }
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; white-space: nowrap; }
+
+    /* Attendance Table: Compact & Fast */
+    .attendance-table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    .attendance-table thead th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-bottom: 2px solid #cbd5e1;
+      white-space: nowrap;
+    }
+    .attendance-table tbody tr {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .attendance-table tbody tr:nth-child(even) { background: #fafbfc; }
+    .attendance-table tbody td {
+      padding: 8px 10px;
+      vertical-align: middle;
+    }
+    .attendance-table .col-serial { width: 42px; min-width: 42px; text-align: center; font-weight: 700; }
+    .attendance-table .col-att { white-space: nowrap; }
+    .attendance-table .col-name-en { min-width: 150px; max-width: 210px; font-size: 0.84rem; font-weight: 700; line-height: 1.32; color: #0f172a; }
+    .attendance-table .col-father-en,
+    .attendance-table .col-dob,
+    .attendance-table .col-class { white-space: nowrap; font-size: 0.81rem; }
+    .attendance-table .col-urdu { min-width: 125px; white-space: nowrap; }
+    .attendance-table .col-madrasah { min-width: 225px; white-space: nowrap; font-size: 0.81rem; font-weight: 500; color: #1e293b; }
+    .attendance-table .col-action { min-width: 85px; white-space: nowrap; text-align: center; }
+
+    .att-group { display: flex; gap: 4px; flex-wrap: nowrap; align-items: center; }
+    .att-btn {
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.2;
+      touch-action: manipulation;
+    }
+    .att-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .att-btn.present.active { background: var(--success); color: #fff; border-color: var(--success); }
+    .att-btn.absent.active { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .att-btn.leave.active { background: var(--warning); color: #fff; border-color: var(--warning); }
+
+    /* Compact Percentage Table */
+    .pct-table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .pct-table thead th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 7px 8px;
+      border-bottom: 2px solid #cbd5e1;
+      white-space: nowrap;
+    }
+    .pct-table tbody tr {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .pct-table tbody tr:nth-child(even) { background: #fafbfc; }
+    .pct-table tbody td {
+      padding: 7px 8px;
+      vertical-align: middle;
+    }
+    .pct-table .pct-col-sl { width: 34px; min-width: 34px; text-align: center; font-weight: 700; font-size: 0.78rem; }
+    .pct-table .pct-col-name { min-width: 145px; max-width: 195px; font-size: 0.8rem; line-height: 1.3; }
+    .pct-table .pct-col-pct { white-space: nowrap; text-align: center; }
+    .pct-table .pct-col-num { white-space: nowrap; text-align: center; font-size: 0.79rem; }
+    .pct-table .pct-col-text { white-space: nowrap; font-size: 0.79rem; }
+    .pct-table .pct-col-urdu { min-width: 120px; white-space: nowrap; }
+    .pct-table .pct-col-madrasah { min-width: 210px; white-space: nowrap; font-size: 0.79rem; }
+    .pct-table .pct-col-adjust { white-space: nowrap; }
+
+    .pct-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      background: #ecfdf5;
+      color: #15803d;
+    }
+    .bonus-tag {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .range-custom-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .range-custom-box h4 {
+      font-size: 0.88rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .alert {
+      padding: 11px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .alert-info { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .alert-warn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1000; padding: 14px;
+    }
+    .modal-box {
+      background: #fff; border-radius: 14px; max-width: 720px; width: 100%;
+      padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      max-height: 92vh; overflow-y: auto;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+    .admin-boost-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .admin-boost-box h4 { color: #92400e; font-size: 0.9rem; margin-bottom: 2px; }
+    .admin-boost-box p { color: #b45309; font-size: 0.79rem; }
+
+    .dev-cards-section {
+      max-width: 1420px;
+      width: 100%;
+      margin: 16px auto 0;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .dev-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      touch-action: manipulation;
+    }
+    .dev-card h4 { color: var(--primary); font-size: 0.98rem; margin-bottom: 3px; }
+    .dev-card p { color: var(--muted); font-size: 0.84rem; }
+
+
+    /* Guardian Login (Top of Home Page) */
+    .guardian-top-banner {
+      max-width: 960px;
+      margin: 26px auto 0;
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+      border: 1px solid #86efac;
+      border-left: 6px solid var(--primary);
+      border-radius: 14px;
+      padding: 20px 24px;
+      box-shadow: 0 8px 22px rgba(15, 76, 58, 0.08);
+    }
+    .guardian-top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .guardian-top-header h2 {
+      font-size: 1.2rem;
+      color: var(--primary);
+      margin: 0;
+    }
+    .guardian-top-header p {
+      font-size: 0.85rem;
+      color: #166534;
+      margin: 2px 0 0;
+    }
+    .guardian-login-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+    .guardian-login-row input {
+      flex: 1 1 240px;
+      min-width: 0;
+      font-weight: 600;
+    }
+
+    /* Guardian Dashboard */
+    .guardian-student-card {
+      background: linear-gradient(135deg, #0f4c3a 0%, #14532d 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(15, 76, 58, 0.14);
+    }
+    .guardian-student-card h2 {
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .guardian-info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .guardian-info-item {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .guardian-info-item span {
+      display: block;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      margin-bottom: 2px;
+    }
+    .guardian-info-item strong {
+      font-size: 0.96rem;
+      color: #fff;
+    }
+    .guardian-today-hero {
+      background: #fff;
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+    }
+    .guardian-today-hero .hero-status {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin: 6px 0;
+    }
+    .notice-card-item {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 5px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .notice-card-item .notice-meta {
+      font-size: 0.78rem;
+      color: #92400e;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .notice-card-item .notice-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .notice-card-item .notice-body {
+      font-size: 0.9rem;
+      color: #334155;
+      white-space: pre-line;
+    }
+
+    /* Live Attendance Notification Toast */
+    .live-notif-toast {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 2500;
+      max-width: 380px;
+      width: calc(100% - 36px);
+      background: #0f172a;
+      color: #fff;
+      border-left: 6px solid #22c55e;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.28);
+    }
+    .live-notif-toast.absent-toast { border-left-color: #ef4444; }
+    .live-notif-toast.leave-toast { border-left-color: #eab308; }
+    .live-notif-toast .toast-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    .live-notif-toast .toast-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .live-notif-toast .toast-msg {
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+
+    /* Birato (বিরত) & Edit buttons */
+    .birato-btn {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .birato-btn.active {
+      background: #16a34a;
+      color: #fff;
+      border-color: #16a34a;
+    }
+    .birato-reason-pill {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 0.72rem;
+      font-weight: 600;
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .birato-locked-tag {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    @media (max-width: 900px) {
+      .guardian-info-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .guardian-top-banner { margin: 14px auto 0; padding: 14px; }
+      .guardian-info-grid { grid-template-columns: 1fr; }
+    }
+
+    footer {
+      background: #0f172a;
+      color: #cbd5e1;
+      text-align: center;
+      padding: 18px 20px;
+      margin-top: 22px;
+      font-size: 0.86rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    footer strong { color: #fff; }
+    .footer-appeal-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    @media (max-width: 900px) {
+      .login-wrapper, .stats-grid, .grid-2, .grid-3, .grid-4, .dev-cards-section { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 14px 16px; }
+      .brand { flex: 1 1 100%; }
+      .user-meta {
+        flex: 1 1 100%;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .badge {
+        flex: 1 1 auto;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        line-height: 1.4;
+      }
+      #logoutBtn {
+        flex: 0 0 auto;
+        padding: 7px 12px;
+        font-size: 0.82rem;
+      }
+      main { padding: 0 12px; margin: 14px auto; }
+      .toolbar, .panel, .login-card { padding: 14px; }
+      .modal-backdrop { padding: 8px; }
+      .modal-box { padding: 12px; border-radius: 12px; }
+      .dev-cards-section { padding: 0 12px; }
+
+      .attendance-table { font-size: 0.79rem; }
+      .attendance-table thead th { padding: 7px 6px; font-size: 0.74rem; }
+      .attendance-table tbody td { padding: 7px 6px; }
+      .attendance-table .col-serial { width: 32px; min-width: 32px; font-size: 0.76rem; }
+      .attendance-table .col-name-en { min-width: 130px; max-width: 170px; font-size: 0.77rem; }
+      .attendance-table .col-madrasah { min-width: 210px; font-size: 0.77rem; }
+      .attendance-table .col-action { min-width: 80px; }
+      .att-group { gap: 3px; }
+      .att-btn { padding: 5px 7px; font-size: 0.71rem; border-radius: 5px; }
+
+      .pct-table { font-size: 0.76rem; }
+      .pct-table thead th { padding: 6px 6px; font-size: 0.71rem; }
+      .pct-table tbody td { padding: 6px 6px; }
+      .pct-table .pct-col-sl { width: 28px; min-width: 28px; font-size: 0.74rem; }
+      .pct-table .pct-col-name { min-width: 130px; max-width: 165px; font-size: 0.75rem; line-height: 1.25; }
+      .pct-table .pct-col-urdu .urdu-text { font-size: 0.78rem; line-height: 1.4; }
+      .pct-pill { padding: 2px 7px; font-size: 0.73rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>JTM BANGLADESH PRESENTATION</h1>
+      <p>শাখা ও ক্লাস ভিত্তিক ছাত্র তথ্য এবং দৈনিক হাজিরা ব্যবস্থাপনা পোর্টাল</p>
+    </div>
+    <div id="headerUserArea" class="user-meta hidden">
+      <span id="userRoleBadge" class="badge"></span>
+      <button type="button" id="logoutBtn" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);">লগআউট</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="loginSection" class="login-wrapper">
+      <div class="guardian-top-banner" style="grid-column: 1 / -1;">
+        <div class="guardian-top-header">
+          <div>
+            <h2>অভিভাবক লগইন (Guardian Login)</h2>
+            <p>আপনার ছাত্রের <strong>রেজিস্ট্রেশন নাম্বার</strong> পাসওয়ার্ড হিসেবে লিখে লগইন করুন। লগইন করে ছাত্রের তথ্য, আজকের ও আগের মাসের হাজিরা, নোটিফিকেশন এবং নোটিশ দেখুন।</p>
+          </div>
+          <span class="badge" style="background:#dcfce7; color:#166534; border:1px solid #86efac;">রেজিস্ট্রেশন নাম্বার = পাসওয়ার্ড</span>
+        </div>
+        <form id="guardianLoginForm" class="guardian-login-row">
+          <input type="text" id="guardianRegPassInput" placeholder="ছাত্রের রেজিস্ট্রেশন নাম্বার লিখুন (পাসওয়ার্ড)" required />
+          <button type="button" class="toggle-pass-btn" data-target="guardianRegPassInput" style="display:none;"></button>
+          <button type="submit" class="btn btn-primary">অভিভাবক প্যানেলে প্রবেশ করুন</button>
+        </form>
+      </div>
+      <div class="login-card">
+        <h2>Admin Login (কেন্দ্রীয় অ্যাডমিন)</h2>
+        <p class="desc">সকল শাখা পরিচালনা, নতুন ব্রাঞ্চ ও পাসওয়ার্ড তৈরি, শাখা ও অ্যাডমিন পাসওয়ার্ড পরিবর্তন, মাসিক ক্যালেন্ডার/পার্সেন্টেজ কাস্টমাইজেশন, ভর্তির আবেদন অনুমোদন, এক্সেল ইমপোর্ট এবং সব তারিখের হাজিরা নিয়ন্ত্রণে প্রবেশ করুন।</p>
+        <form id="adminLoginForm">
+          <div class="form-group">
+            <label>অ্যাডমিন ইউজার আইডি</label>
+            <input type="text" id="adminUserInput" placeholder="admin" required />
+          </div>
+          <div class="form-group">
+            <label>অ্যাডমিন পাসওয়ার্ড</label>
+            <div class="password-input-row">
+              <input type="password" id="adminPassInput" placeholder="পাসওয়ার্ড লিখুন" required />
+              <button type="button" class="toggle-pass-btn" data-target="adminPassInput">শো (Show)</button>
+            </div>
+          </div>
+          <button type="submit" id="adminLoginBtn" class="btn btn-primary btn-full">অ্যাডমিন প্যানেলে প্রবেশ করুন</button>
+        </form>
+        <div style="margin-top:14px; text-align:right;">
+          <button type="button" id="openForgotPassBtn" class="link-btn">ফরগেট পাসওয়ার্ড (Forgot Password)</button>
+        </div>
+      </div>
+
+      <div class="login-card subadmin-card">
+        <h2>Sub-admin Login (শাখা লগইন)</h2>
+        <p class="desc">নিজ মাদ্রাসার শাখা নির্বাচন করে অ্যাডমিনের দেওয়া পাসওয়ার্ড দিন। শুধু আপনার মাদ্রাসার ছাত্র ও হাজিরাই দেখা যাবে।</p>
+        <form id="subadminLoginForm">
+          <div class="form-group">
+            <label>মাদ্রাসা / ব্রাঞ্চের নাম</label>
+            <select id="subadminBranchSelect" required></select>
+          </div>
+          <div class="form-group">
+            <label>শাখার পাসওয়ার্ড</label>
+            <div class="password-input-row">
+              <input type="password" id="subadminPassInput" placeholder="অ্যাডমিনের দেওয়া পাসওয়ার্ড লিখুন" required />
+              <button type="button" class="toggle-pass-btn" data-target="subadminPassInput">শো (Show)</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-accent btn-full">শাখা প্যানেলে প্রবেশ করুন</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="dashboardSection" class="hidden">
+      <div class="toolbar">
+        <div class="filter-row">
+          <div class="filter-item">
+            <label>তারিখ ও সাল নির্বাচন করুন</label>
+            <input type="date" id="attendanceDateInput" style="font-weight:600;" />
+          </div>
+          <div class="filter-item" id="madrasahFilterContainer">
+            <label>১. মাদ্রাসা ফিল্টার করুন</label>
+            <select id="madrasahFilterSelect"></select>
+          </div>
+          <div class="filter-item">
+            <label>২. ক্লাস ফিল্টার করুন</label>
+            <select id="classFilterSelect"></select>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="openPercentageModalBtn" class="btn btn-info">পার্সেন্টেজ</button>
+          <button type="button" id="openExportModalBtn" class="btn btn-success">হাজিরা ডকুমেন্ট সেভ করুন</button>
+          <button type="button" id="openAddStudentBtn" class="btn btn-primary">+ Add Student</button>
+          <button type="button" id="openAdmissionAppsBtn" class="btn btn-accent hidden">
+            ভর্তির আবেদন <span id="pendingAppsBadge" class="app-count-pill">0</span>
+          </button>
+          <button type="button" id="openPctConfigModalBtn" class="btn btn-outline hidden">পার্সেন্টেজ কাস্টমাইজ</button>
+          <button type="button" id="openManageBranchesBtn" class="btn btn-accent hidden">+ Add Branch</button>
+          <button type="button" id="openAdminNoticeBtn" class="btn btn-accent hidden">অভিভাবকের প্রতি নোটিশ</button>
+          <button type="button" id="openAdminPasswordBtn" class="btn btn-outline hidden">অ্যাডমিন পাসওয়ার্ড পরিবর্তন</button>
+        </div>
+      </div>
+
+      <div id="excelImportSection" class="excel-box hidden">
+        <div>
+          <h4>এক্সেল ফাইল থেকে ছাত্রদের ডাটা যুক্ত করুন (.xlsx / .xls)</h4>
+          <p>বর্তমান নির্বাচিত সালের (<strong id="excelTargetYearLabel"></strong>) ডাটাবেজে শিট অনুযায়ী ক্লাস, মাদ্রাসা, নাম, বাবার নাম ও জন্ম তারিখ যুক্ত হবে।</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+          <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="width:auto; max-width:260px; background:#fff;" />
+          <button type="button" id="importExcelBtn" class="btn btn-success">ফাইল থেকে ছাত্র অ্যাড করুন</button>
+        </div>
+      </div>
+
+      <div id="permissionBanner" class="alert alert-info"></div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h4>মোট ছাত্র (ফিল্টার অনুযায়ী)</h4>
+          <div id="statTotal" class="num">0</div>
+        </div>
+        <div class="stat-card" style="border-left-color: var(--success);">
+          <h4>উপস্থিত</h4>
+          <div id="statPresent" class="num" style="color:var(--success);">0</div>
+        </div>
+        <div class="stat-card" style="border-left-color: var(--danger);">
+          <h4>অনুপস্থিত</h4>
+          <div id="statAbsent" class="num" style="color:var(--danger);">0</div>
+        </div>
+        <div class="stat-card" style="border-left-color: var(--warning);">
+          <h4>ছুটি</h4>
+          <div id="statLeave" class="num" style="color:var(--warning);">0</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 id="tableTitle">ছাত্রদের তালিকা ও হাজিরা ফর্ম</h3>
+          <span id="selectedDateLabel" style="font-weight:600; color:var(--muted); font-size:0.86rem;"></span>
+        </div>
+
+        <div class="table-container">
+          <table class="attendance-table">
+            <thead>
+              <tr>
+                <th class="col-serial">ক্রমিক</th>
+                <th class="col-att">হাজিরা</th>
+                <th class="col-class">রেজিস্ট্রেশন নং</th>
+                <th class="col-name-en">ছাত্রের নাম (EN)</th>
+                <th class="col-father-en">পিতার নাম (EN)</th>
+                <th class="col-urdu">ছাত্রের নাম (اردو)</th>
+                <th class="col-urdu">পিতার নাম (اردو)</th>
+                <th class="col-dob">জন্ম তারিখ</th>
+                <th class="col-class">ক্লাস</th>
+                <th class="col-madrasah">মাদ্রাসার নাম</th>
+                <th id="biratoCol" class="col-action">বিরত</th>
+                <th id="adminActionCol" class="col-action hidden">অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section id="guardianSection" class="hidden">
+      <div class="toolbar">
+        <div class="filter-row">
+          <div class="filter-item">
+            <label>নির্বাচিত তারিখ ও সাল</label>
+            <input type="date" id="guardianDateInput" style="font-weight:600;" />
+          </div>
+          <div class="filter-item">
+            <label>হাজিরা হিস্ট্রি মাস নির্বাচন করুন</label>
+            <select id="guardianMonthSelect">
+              <option value="01">জানুয়ারি (January)</option>
+              <option value="02">ফেব্রুয়ারি (February)</option>
+              <option value="03">মার্চ (March)</option>
+              <option value="04">এপ্রিল (April)</option>
+              <option value="05">মে (May)</option>
+              <option value="06">জুন (June)</option>
+              <option value="07">জুলাই (July)</option>
+              <option value="08">আগস্ট (August)</option>
+              <option value="09">সেপ্টেম্বর (September)</option>
+              <option value="10">অক্টোবর (October)</option>
+              <option value="11">নভেম্বর (November)</option>
+              <option value="12">ডিসেম্বর (December)</option>
+            </select>
+          </div>
+        </div>
+        <div class="action-row">
+          <button type="button" id="guardianViewNoticesBtn" class="btn btn-accent">
+            নোটিশ <span id="guardianNoticeBadge" class="app-count-pill">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="guardianStudentCard" class="guardian-student-card"></div>
+
+      <div id="guardianTodayHero" class="guardian-today-hero"></div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 id="guardianNoticesHeading">অ্যাডমিনের নোটিশ (Notices)</h3>
+          <span style="font-size:0.84rem; color:var(--muted);">সর্বশেষ নোটিশসমূহ</span>
+        </div>
+        <div id="guardianNoticesList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 id="guardianHistoryHeading">মাসিক হাজিরা হিস্ট্রি</h3>
+          <span id="guardianMonthSummaryText" style="font-size:0.84rem; font-weight:600; color:var(--primary);"></span>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>তারিখ</th>
+                <th>বার</th>
+                <th>হাজিরার অবস্থা</th>
+                <th>বিস্তারিত বার্তা</th>
+              </tr>
+            </thead>
+            <tbody id="guardianHistoryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Admission Applications Modal (Admin Only) -->
+  <div id="admissionAppsModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:1120px;">
+      <div class="panel-header">
+        <h3>ভর্তির জন্য আবেদন (Application for Add) — <span id="appsYearTitle"></span></h3>
+        <button type="button" id="closeAdmissionAppsModal" class="btn btn-outline">✕</button>
+      </div>
+      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">
+        শাখা (Sub-admin) প্যানেল থেকে যুক্ত করা নতুন ছাত্রদের আবেদনগুলো এখানে দেখা যাচ্ছে। <strong>এক্সেপ্ট (Accept)</strong> করলে ছাত্রটি মাদ্রাসার লিস্টে সেভ হবে; <strong>রিজেক্ট (Reject)</strong> করলে আবেদনটি বাতিল হয়ে যাবে।
+      </p>
+      <div class="table-container" style="max-height:460px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>ছাত্রের নাম (EN)</th>
+              <th>পিতার নাম (EN)</th>
+              <th>ছাত্রের নাম (اردو)</th>
+              <th>পিতার নাম (اردو)</th>
+              <th>জন্ম তারিখ</th>
+              <th>ক্লাস</th>
+              <th>মাদ্রাসার নাম</th>
+              <th>সিদ্ধান্ত</th>
+            </tr>
+          </thead>
+          <tbody id="admissionAppsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div id="forgotPasswordModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="panel-header">
+        <h3>অ্যাডমিন ফরগেট পাসওয়ার্ড</h3>
+        <button type="button" id="closeForgotPassModal" class="btn btn-outline">✕</button>
+      </div>
+      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">
+        নির্ধারিত হোয়াটসঅ্যাপ অ্যাকাউন্টে OTP পাঠাতে নিচের বাটনে ক্লিক করুন এবং হোয়াটসঅ্যাপে আসা OTP বসিয়ে নতুন পাসওয়ার্ড সেট করুন।
+      </p>
+      <div style="margin-bottom:16px;">
+        <button type="button" id="sendOtpBtn" class="btn btn-primary btn-full">হোয়াটসঅ্যাপে OTP পাঠান</button>
+      </div>
+      <div id="otpSentNotice" class="alert alert-success hidden" style="font-size:0.86rem; margin-bottom:14px;"></div>
+      <form id="resetAdminPassWithOtpForm">
+        <div class="form-group">
+          <label>হোয়াটসঅ্যাপে প্রাপ্ত ৬-সংখ্যার OTP কোড দিন *</label>
+          <input type="text" id="otpCodeInput" placeholder="OTP কোড লিখুন" maxlength="6" required />
+        </div>
+        <div class="form-group">
+          <label>নতুন অ্যাডমিন পাসওয়ার্ড সেট করুন *</label>
+          <input type="password" id="otpNewAdminPassInput" placeholder="নতুন পাসওয়ার্ড লিখুন" required />
+        </div>
+        <div class="form-group">
+          <label>নতুন পাসওয়ার্ড নিশ্চিত করুন *</label>
+          <input type="password" id="otpConfirmAdminPassInput" placeholder="আবার নতুন পাসওয়ার্ড লিখুন" required />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+          <button type="button" id="cancelForgotPassModal" class="btn btn-outline">বাতিল</button>
+          <button type="submit" class="btn btn-success">নতুন পাসওয়ার্ড সেভ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Percentage Report Modal -->
+  <div id="percentageReportModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:1160px;">
+      <div class="panel-header">
+        <h3>ছাত্রদের উপস্থিতির পার্সেন্টেজ রিপোর্ট</h3>
+        <button type="button" id="closePercentageModal" class="btn btn-outline">✕</button>
+      </div>
+      <div class="grid-4" style="margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>সময়কাল / মাস নির্বাচন করুন</label>
+          <select id="pctMonthSelect">
+            <option value="01">জানুয়ারি (January)</option>
+            <option value="02">ফেব্রুয়ারি (February)</option>
+            <option value="03">মার্চ (March)</option>
+            <option value="04">এপ্রিল (April)</option>
+            <option value="05">মে (May)</option>
+            <option value="06">জুন (June)</option>
+            <option value="07">জুলাই (July)</option>
+            <option value="08">আগস্ট (August)</option>
+            <option value="09">সেপ্টেম্বর (September)</option>
+            <option value="10">অক্টোবর (October)</option>
+            <option value="11">নভেম্বর (November)</option>
+            <option value="12">ডিসেম্বর (December)</option>
+            <option value="ALL_12">সম্পূর্ণ ১২ মাস (পুরো বছর)</option>
+            <option value="CUSTOM_RANGE">নির্দিষ্ট মাস থেকে প্রতি (From - To)</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;" id="pctBranchSelectContainer">
+          <label>শাখা / ব্রাঞ্চ নির্বাচন করুন</label>
+          <select id="pctBranchSelect"></select>
+        </div>
+        <div class="form-group hidden" style="margin-bottom:0;" id="pctAdminRangeFilterContainer">
+          <label>পার্সেন্টেজ ফিল্টার (শুধু অ্যাডমিন)</label>
+          <select id="pctAdminRangeSelect">
+            <option value="ALL">সকল পার্সেন্টেজ (All %)</option>
+            <option value="10">১০% (10% - 19.9%)</option>
+            <option value="20">২০% (20% - 29.9%)</option>
+            <option value="30">৩০% (30% - 39.9%)</option>
+            <option value="40">৪০% (40% - 49.9%)</option>
+            <option value="50">৫০% (50% - 59.9%)</option>
+            <option value="60">৬০% (60% - 69.9%)</option>
+            <option value="70">৭০% (70% - 79.9%)</option>
+            <option value="80">৮০% (80% - 89.9%)</option>
+            <option value="90">৯০% (90% - 99.9%)</option>
+            <option value="100">১০০% (100%)</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>নির্বাচিত সাল</label>
+          <input type="text" id="pctActiveYearDisplay" readonly style="background:#f8fafc; font-weight:700;" />
+        </div>
+      </div>
+
+      <!-- Custom From-To Month & Date Range Box -->
+      <div id="pctCustomRangeBox" class="range-custom-box hidden">
+        <h4>নির্দিষ্ট মাস ও তারিখ নির্ধারণ করুন (থেকে — প্রতি)</h4>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>থেকে (শুরুর মাস)</label>
+            <select id="pctFromMonthSelect">
+              <option value="01">জানুয়ারি (January)</option>
+              <option value="02">ফেব্রুয়ারি (February)</option>
+              <option value="03">মার্চ (March)</option>
+              <option value="04">এপ্রিল (April)</option>
+              <option value="05">মে (May)</option>
+              <option value="06">জুন (June)</option>
+              <option value="07">জুলাই (July)</option>
+              <option value="08">আগস্ট (August)</option>
+              <option value="09">সেপ্টেম্বর (September)</option>
+              <option value="10">অক্টোবর (October)</option>
+              <option value="11">নভেম্বর (November)</option>
+              <option value="12">ডিসেম্বর (December)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>প্রতি (শেষের মাস)</label>
+            <select id="pctToMonthSelect">
+              <option value="01">জানুয়ারি (January)</option>
+              <option value="02">ফেব্রুয়ারি (February)</option>
+              <option value="03">মার্চ (March)</option>
+              <option value="04">এপ্রিল (April)</option>
+              <option value="05">মে (May)</option>
+              <option value="06">জুন (June)</option>
+              <option value="07">জুলাই (July)</option>
+              <option value="08">আগস্ট (August)</option>
+              <option value="09">সেপ্টেম্বর (September)</option>
+              <option value="10">অক্টোবর (October)</option>
+              <option value="11">নভেম্বর (November)</option>
+              <option value="12" selected>ডিসেম্বর (December)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>শুরুর তারিখ (ঐচ্ছিক — না দিলে মাসের ১ম দিন)</label>
+            <input type="date" id="pctFromDateInput" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>শেষের তারিখ (ঐচ্ছিক — না দিলে মাসের শেষ দিন)</label>
+            <input type="date" id="pctToDateInput" />
+          </div>
+        </div>
+      </div>
+
+      <div id="pctAdminBoostBox" class="admin-boost-box hidden">
+        <div>
+          <h4>পার্সেন্টেজ বাড়ানোর অপশন (শুধুমাত্র অ্যাডমিন)</h4>
+          <p>নিচের যেকোনো ছাত্রের পাশে <strong>+1% / +5% / +10%</strong> দিয়ে এককভাবে বাড়াতে পারেন, অথবা এক ক্লিকে নির্দিষ্ট ব্রাঞ্চ বা সব ছাত্রদের পার্সেন্টেজ <strong>+10%</strong> বাড়াতে পারেন।</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" id="boostSelectedBranch10Btn" class="btn btn-accent btn-sm">নির্বাচিত ব্রাঞ্চে +10% বাড়ান</button>
+          <button type="button" id="boostAllYear10Btn" class="btn btn-primary btn-sm">সব ছাত্রদের +10% বাড়ান</button>
+          <button type="button" id="resetAllBonusBtn" class="btn btn-outline btn-sm">বোনাস রিসেট (0%)</button>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <span style="font-size:0.83rem; color:var(--muted);">বর্তমান ফিল্টার অনুযায়ী পার্সেন্টেজ শিট ডাউনলোড করুন:</span>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" id="downloadPctExcelBtn" class="btn btn-success btn-sm">পার্সেন্টেজ শিট (.xlsx)</button>
+          <button type="button" id="downloadPctPdfBtn" class="btn btn-primary btn-sm">পার্সেন্টেজ শিট (.pdf)</button>
+        </div>
+      </div>
+
+      <div id="pctCalendarSummaryBox" class="alert alert-info" style="margin-bottom:10px; font-size:0.82rem; padding:9px 12px;"></div>
+
+      <div class="table-container" style="max-height:430px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;">
+        <table class="pct-table">
+          <thead>
+            <tr>
+              <th class="pct-col-sl">ক্রমিক</th>
+              <th class="pct-col-name">ছাত্রের নাম (EN)</th>
+              <th class="pct-col-pct">পার্সেন্টেজ (%)</th>
+              <th class="pct-col-num">উপস্থিত</th>
+              <th class="pct-col-num">অনুপস্থিত</th>
+              <th class="pct-col-num">ছুটি</th>
+              <th class="pct-col-num">ক্লাস দিবস</th>
+              <th class="pct-col-text">পিতার নাম (EN)</th>
+              <th class="pct-col-urdu">ছাত্রের নাম (اردو)</th>
+              <th class="pct-col-urdu">পিতার নাম (اردو)</th>
+              <th class="pct-col-text">ক্লাস</th>
+              <th class="pct-col-madrasah">মাদ্রাসা</th>
+              <th id="pctAdminAdjustCol" class="pct-col-adjust hidden">পার্সেন্টেজ বাড়ান</th>
+            </tr>
+          </thead>
+          <tbody id="percentageReportBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Appeal Modal -->
+  <div id="adminAppealModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="panel-header">
+        <h3>অ্যাডমিন এর প্রতি আবেদন</h3>
+        <button type="button" id="closeAdminAppealModal" class="btn btn-outline">✕</button>
+      </div>
+      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">
+        আপনার ব্রাঞ্চের নাম ও আবেদন সাবজেক্ট নির্বাচন করে নিচে মেসেজ লিখুন। সাবমিট করলে আবেদনটি সরাসরি WhatsApp-এ জমা হবে।
+      </p>
+      <form id="adminAppealForm">
+        <div class="form-group">
+          <label>ব্রাঞ্চের নাম নির্বাচন করুন *</label>
+          <select id="appealBranchSelect" required></select>
+        </div>
+        <div class="form-group">
+          <label>সাবজেক্ট (কি বিষয়ে আবেদন করবেন) *</label>
+          <select id="appealSubjectSelect" required>
+            <option value="">-- সাবজেক্ট নির্বাচন করুন --</option>
+            <option value="নতুন ছাত্র যুক্তকরণ আবেদন">নতুন ছাত্র যুক্তকরণ আবেদন</option>
+            <option value="হাজিরা সংশোধন আবেদন">হাজিরা সংশোধন আবেদন</option>
+            <option value="পাসওয়ার্ড পরিবর্তন / রিসেট আবেদন">পাসওয়ার্ড পরিবর্তন / রিসেট আবেদন</option>
+            <option value="শাখা বা ক্লাস তথ্য আপডেট আবেদন">শাখা বা ক্লাস তথ্য আপডেট আবেদন</option>
+            <option value="পার্সেন্টেজ / রিপোর্ট সংক্রান্ত আবেদন">পার্সেন্টেজ / রিপোর্ট সংক্রান্ত আবেদন</option>
+            <option value="অন্যান্য আবেদন">অন্যান্য আবেদন</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>আপনার মেসেজ লিখুন *</label>
+          <textarea id="appealMessageInput" placeholder="বিস্তারিত আবেদন মেসেজ এখানে লিখুন..." required></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+          <button type="button" id="cancelAdminAppealModal" class="btn btn-outline">বাতিল</button>
+          <button type="submit" class="btn btn-success">WhatsApp-এ আবেদন পাঠান</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Percentage Config Modal -->
+  <div id="pctConfigModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:960px;">
+      <div class="panel-header">
+        <h3>মাসভিত্তিক ক্লাস দিবস, ছুটি, শুক্রবার ও মাদানী কাফেলা কাস্টমাইজ (<span id="pctConfigYearTitle"></span>)</h3>
+        <button type="button" id="closePctConfigModal" class="btn btn-outline">✕</button>
+      </div>
+      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">
+        নির্বাচিত সালের প্রতিটি মাসের জন্য কতদিন ক্লাস হবে, কতদিন বন্ধ থাকবে, কতদিন শুক্রবার এবং কতদিন তিন দিনের মাদানী কাফেলা হবে তা এখানে সেট করুন। পার্সেন্টেজ হিসাবের সময় কার্যকরী ক্লাস দিবস = <strong>ক্লাস দিবস - বন্ধ - মাদানী কাফেলা</strong> (সর্বনিম্ন ১ দিন)।
+      </p>
+      <form id="pctConfigForm">
+        <div class="table-container" style="max-height:420px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; margin-bottom:16px;">
+          <table>
+            <thead>
+              <tr>
+                <th>মাস</th>
+                <th>ক্লাস দিবস (দিন)</th>
+                <th>বন্ধ (দিন)</th>
+                <th>শুক্রবার (দিন)</th>
+                <th>তিন দিনের মাদানী কাফেলা (দিন)</th>
+                <th>কার্যকরী ক্লাস দিবস</th>
+              </tr>
+            </thead>
+            <tbody id="pctConfigTableBody"></tbody>
+          </table>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" id="cancelPctConfigModal" class="btn btn-outline">বাতিল</button>
+          <button type="submit" class="btn btn-primary">কাস্টমাইজেশন সেভ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Export Attendance Modal -->
+  <div id="exportAttendanceModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:540px;">
+      <div class="panel-header">
+        <h3>হাজিরা হিস্ট্রি ডকুমেন্ট ডাউনলোড</h3>
+        <button type="button" id="closeExportModal" class="btn btn-outline">✕</button>
+      </div>
+      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;">
+        যেকোনো একটি মাস অথবা একদম শেষে <strong>সম্পূর্ণ ১২ মাস</strong> নির্বাচন করে এক্সেল (<code>.xlsx</code>) বা পিডিএফ (<code>.pdf</code>) ডকুমেন্ট হিসেবে মোবাইলে সেভ করুন।
+      </p>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>মাস নির্বাচন করুন *</label>
+          <select id="exportMonthSelect">
+            <option value="01">জানুয়ারি (January)</option>
+            <option value="02">ফেব্রুয়ারি (February)</option>
+            <option value="03">মার্চ (March)</option>
+            <option value="04">এপ্রিল (April)</option>
+            <option value="05">মে (May)</option>
+            <option value="06">জুন (June)</option>
+            <option value="07">জুলাই (July)</option>
+            <option value="08">আগস্ট (August)</option>
+            <option value="09">সেপ্টেম্বর (September)</option>
+            <option value="10">অক্টোবর (October)</option>
+            <option value="11">নভেম্বর (November)</option>
+            <option value="12">ডিসেম্বর (December)</option>
+            <option value="ALL_12">সম্পূর্ণ ১২ মাস (পুরো বছর)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>নির্বাচিত সাল</label>
+          <input type="text" id="exportYearDisplay" readonly style="background:#f8fafc; font-weight:700;" />
+        </div>
+      </div>
+      <div id="exportScopeSummary" class="alert alert-info" style="margin-top:4px; margin-bottom:16px; font-size:0.86rem;"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end;">
+        <button type="button" id="downloadExcelBtn" class="btn btn-success">এক্সেল (.xlsx) ডাউনলোড</button>
+        <button type="button" id="downloadPdfBtn" class="btn btn-primary">পিডিএফ (.pdf) সেভ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Student Modal (Works for both Admin & Sub-admin) -->
+  <div id="studentModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="panel-header">
+        <h3 id="addStudentModalHeading">নতুন ছাত্র যোগ করুন (<span id="addStudentYearTitle"></span>)</h3>
+        <button type="button" id="closeStudentModal" class="btn btn-outline">✕</button>
+      </div>
+      <div id="subadminStudentNotice" class="alert alert-warn hidden" style="font-size:0.84rem; margin-bottom:12px;">
+        শাখা প্যানেল থেকে যুক্ত করা ছাত্র সরাসরি লিস্টে যাবে না; এটি অ্যাডমিনের কাছে <strong>ভর্তির আবেদন</strong> হিসেবে জমা হবে এবং অ্যাডমিন <strong>এক্সেপ্ট</strong> করলে লিস্টে যুক্ত হবে।
+      </div>
+      <form id="addStudentForm">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>ছাত্রের ইংরেজিতে নাম *</label>
+            <input type="text" id="stNameEn" placeholder="e.g. Muhammad Abdullah" required />
+          </div>
+          <div class="form-group">
+            <label>ছাত্রের বাবার ইংরেজিতে নাম *</label>
+            <input type="text" id="stFatherEn" placeholder="e.g. Abdur Rahman" required />
+          </div>
+          <div class="form-group">
+            <label>ছাত্রের উর্দুতে নাম *</label>
+            <input type="text" id="stNameUr" class="urdu-text" placeholder="محمد عبداللہ" required />
+          </div>
+          <div class="form-group">
+            <label>ছাত্রের বাবার উর্দুতে নাম *</label>
+            <input type="text" id="stFatherUr" class="urdu-text" placeholder="عبدالرحمٰن" required />
+          </div>
+          <div class="form-group">
+            <label>রেজিস্ট্রেশন নাম্বার (Registration No. / অভিভাবক পাসওয়ার্ড) *</label>
+            <input type="text" id="stRegNumber" placeholder="যেমন: REG-2026-001" required />
+          </div>
+          <div class="form-group">
+            <label>জন্ম তারিখ *</label>
+            <input type="date" id="stDob" required />
+          </div>
+          <div class="form-group">
+            <label>ক্লাস *</label>
+            <select id="stClassSelect" required></select>
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label>মাদ্রাসার নাম *</label>
+            <select id="stMadrasahSelect" required></select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+          <button type="button" id="cancelStudentModal" class="btn btn-outline">বাতিল</button>
+          <button type="submit" id="saveStudentSubmitBtn" class="btn btn-primary">ছাত্র সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Branch Modal -->
+  <div id="branchModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:860px;">
+      <div class="panel-header">
+        <h3>শাখা (Add Branch) ও পাসওয়ার্ড ব্যবস্থাপনা (<span id="branchModalYearTitle"></span>)</h3>
+        <button type="button" id="closeBranchModal" class="btn btn-outline">✕</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <h4 style="margin-bottom:10px; color:var(--primary);">নতুন ব্রাঞ্চ / মাদ্রাসা যোগ করুন</h4>
+          <form id="addBranchForm">
+            <div class="form-group">
+              <label>শাখা / মাদ্রাসার নাম *</label>
+              <input type="text" id="newBranchName" placeholder="যেমন: jamiatul madina hathazari" required />
+            </div>
+            <div class="form-group">
+              <label>সাব-অ্যাডমিন লগইন পাসওয়ার্ড *</label>
+              <input type="text" id="newBranchPass" placeholder="পাসওয়ার্ড নির্ধারণ করুন" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">+ Add Branch</button>
+          </form>
+        </div>
+        <div>
+          <h4 style="margin-bottom:8px;">এই সালের নিবন্ধিত শাখাসমূহ</h4>
+          <div style="max-height:320px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>শাখার নাম</th>
+                  <th>পাসওয়ার্ড</th>
+                  <th>অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="branchListTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Branch Password Modal -->
+  <div id="branchPasswordModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="panel-header">
+        <h3>শাখার পাসওয়ার্ড পরিবর্তন করুন</h3>
+        <button type="button" id="closeBranchPassModal" class="btn btn-outline">✕</button>
+      </div>
+      <form id="changeBranchPassForm">
+        <input type="hidden" id="targetBranchIdInput" />
+        <div class="form-group">
+          <label>শাখার নাম</label>
+          <input type="text" id="targetBranchNameInput" disabled style="background:#f8fafc; font-weight:600;" />
+        </div>
+        <div class="form-group">
+          <label>নতুন পাসওয়ার্ড *</label>
+          <input type="text" id="newBranchPasswordInput" placeholder="নতুন পাসওয়ার্ড লিখুন" required />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+          <button type="button" id="cancelBranchPassModal" class="btn btn-outline">বাতিল</button>
+          <button type="submit" class="btn btn-accent">পাসওয়ার্ড সেভ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Password Modal -->
+  <div id="adminPasswordModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="panel-header">
+        <h3>অ্যাডমিন পাসওয়ার্ড পরিবর্তন করুন</h3>
+        <button type="button" id="closeAdminPassModal" class="btn btn-outline">✕</button>
+      </div>
+      <form id="changeAdminPassForm">
+        <div class="form-group">
+          <label>বর্তমান পাসওয়ার্ড *</label>
+          <input type="password" id="currentAdminPassInput" required />
+        </div>
+        <div class="form-group">
+          <label>নতুন পাসওয়ার্ড *</label>
+          <input type="password" id="newAdminPassInput" required />
+        </div>
+        <div class="form-group">
+          <label>নতুন পাসওয়ার্ড নিশ্চিত করুন *</label>
+          <input type="password" id="confirmAdminPassInput" required />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+          <button type="button" id="cancelAdminPassModal" class="btn btn-outline">বাতিল</button>
+          <button type="submit" class="btn btn-primary">পাসওয়ার্ড আপডেট করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Edit Student Modal (Admin Only) -->
+  <div id="editStudentModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="panel-header">
+        <h3>ছাত্রের তথ্য এডিট করুন</h3>
+        <button type="button" id="closeEditStudentModal" class="btn btn-outline">✕</button>
+      </div>
+      <form id="editStudentForm">
+        <input type="hidden" id="editStudentIdInput" />
+        <div class="grid-2">
+          <div class="form-group">
+            <label>রেজিস্ট্রেশন নাম্বার *</label>
+            <input type="text" id="editStRegNumber" required />
+          </div>
+          <div class="form-group">
+            <label>ছাত্রের ইংরেজিতে নাম *</label>
+            <input type="text" id="editStNameEn" required />
+          </div>
+          <div class="form-group">
+            <label>ছাত্রের বাবার ইংরেজিতে নাম *</label>
+            <input type="text" id="editStFatherEn" required />
+          </div>
+          <div class="form-group">
+            <label>ছাত্রের উর্দুতে নাম *</label>
+            <input type="text" id="editStNameUr" class="urdu-text" required />
+          </div>
+          <div class="form-group">
+            <label>ছাত্রের বাবার উর্দুতে নাম *</label>
+            <input type="text" id="editStFatherUr" class="urdu-text" required />
+          </div>
+          <div class="form-group">
+            <label>জন্ম তারিখ *</label>
+            <input type="date" id="editStDob" required />
+          </div>
+          <div class="form-group">
+            <label>ক্লাস *</label>
+            <select id="editStClassSelect" required></select>
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label>মাদ্রাসার নাম (পরিবর্তন করলে ছাত্রটি ওই মাদ্রাসায় স্থানান্তরিত হবে) *</label>
+            <select id="editStMadrasahSelect" required></select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+          <button type="button" id="cancelEditStudentModal" class="btn btn-outline">বাতিল</button>
+          <button type="submit" class="btn btn-primary">পরিবর্তন সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Birato (বিরত) Reason Modal (Admin Only) -->
+  <div id="biratoReasonModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="panel-header">
+        <h3>ছাত্রকে 'বিরত' মার্ক করুন</h3>
+        <button type="button" id="closeBiratoModal" class="btn btn-outline">✕</button>
+      </div>
+      <p id="biratoStudentSummary" style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;"></p>
+      <form id="biratoReasonForm">
+        <input type="hidden" id="biratoStudentIdInput" />
+        <input type="hidden" id="biratoEffectiveDateInput" />
+        <div class="form-group">
+          <label>কবে থেকে বিরত (কার্যকর তারিখ)</label>
+          <input type="text" id="biratoDateDisplay" readonly style="background:#f8fafc; font-weight:700;" />
+        </div>
+        <div class="form-group">
+          <label>বিরত থাকার কারণ লিখুন *</label>
+          <textarea id="biratoReasonInput" placeholder="ছাত্রটি কি জন্য এই ক্লাস থেকে বিরত আছে বা আর ক্লাস করবে না তার কারণ লিখুন..." required></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+          <button type="button" id="cancelBiratoModal" class="btn btn-outline">বাতিল</button>
+          <button type="submit" class="btn btn-success">বিরত সেভ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Notice to Guardians Modal -->
+  <div id="adminNoticeModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:660px;">
+      <div class="panel-header">
+        <h3>অভিভাবকের প্রতি নোটিশ</h3>
+        <button type="button" id="closeAdminNoticeModal" class="btn btn-outline">✕</button>
+      </div>
+      <form id="publishGuardianNoticeForm" style="margin-bottom:18px;">
+        <div class="form-group">
+          <label>নোটিশের শিরোনাম *</label>
+          <input type="text" id="noticeTitleInput" placeholder="যেমন: মাসিক পরীক্ষা ও অভিভাবক সভা সংক্রান্ত নোটিশ" required />
+        </div>
+        <div class="form-group">
+          <label>নোটিশের বিবরণ *</label>
+          <textarea id="noticeBodyInput" placeholder="অভিভাবকদের উদ্দেশ্যে বিস্তারিত নোটিশ লিখুন..." required></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="submit" class="btn btn-primary">নোটিশ পাবলিশ করুন</button>
+        </div>
+      </form>
+      <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
+      <h4 style="margin-bottom:10px; color:var(--primary);">পাবলিশ করা নোটিশসমূহ</h4>
+      <div id="adminPublishedNoticesList" style="max-height:260px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Card Info Modal -->
+  <div id="cardInfoModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="panel-header">
+        <h3 id="cardInfoTitle">বিস্তারিত তথ্য</h3>
+        <button type="button" id="closeCardInfoModal" class="btn btn-outline">✕</button>
+      </div>
+      <div id="cardInfoBody" style="font-size:0.95rem; color:var(--text); line-height:1.7;"></div>
+      <div style="display:flex; justify-content:flex-end; margin-top:18px;">
+        <button type="button" id="okCardInfoModal" class="btn btn-primary">ঠিক আছে</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="dev-cards-section">
+    <button type="button" id="cardBranchSystem" class="dev-card">
+      <div>
+        <h4>শাখা ও ক্লাস ভিত্তিক হাজিরা নিয়ন্ত্রণ</h4>
+        <p>প্রতিটি সাল ও মাদ্রাসার ছাত্র অনুযায়ী উপস্থিত/অনুপস্থিত/ছুটি ও পার্সেন্টেজ রেকর্ড। (বিস্তারিত দেখতে ক্লিক করুন)</p>
+      </div>
+      <span class="badge" style="background:#e2e8f0; color:var(--primary);">Branch & Class</span>
+    </button>
+
+    <button type="button" id="cardPresentationInfo" class="dev-card">
+      <div>
+        <h4>JTM BANGLADESH PRESENTATION</h4>
+        <p>কেন্দ্রীয় শিক্ষা, বছরভিত্তিক ডাটা ও হাজিরা ব্যবস্থাপনা উপস্থাপনা পোর্টাল। (তথ্য দেখতে ক্লিক করুন)</p>
+      </div>
+      <span class="badge" style="background:#fef3c7; color:#b45309;">JTM Portal</span>
+    </button>
+  </section>
+
+  <footer>
+    <button type="button" id="openAdminAppealBtn" class="footer-appeal-btn">অ্যাডমিন এর প্রতি আবেদন</button>
+    <div>&copy; ২০২৬ <strong>JTM BANGLADESH PRESENTATION</strong> | সর্বস্বত্ব সংরক্ষিত</div>
+  </footer>
+
+  <script>
+    const WHATSAPP_OTP_WEBHOOK_URL = "";
+    const RECOVERY_WHATSAPP_RECIPIENTS = ["8801812424121", "8801329702125"];
+    const ADMIN_APPEAL_WHATSAPP_NUMBER = "8801812424121";
+    const SESSION_STORAGE_KEY = "jtm_bd_presentation_active_session";
+
+    const defaultClasses = [
+      "special grade", "Grade 6th", "Middle P1", "Middle P2",
+      "1st year", "2nd year", "3rd year",
+      "4th year", "5th year", "6th year", "7th year", "Final year"
+    ];
+
+    const monthCodesList = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
+
+    const monthLabels = {
+      "01": "জানুয়ারি", "02": "ফেব্রুয়ারি", "03": "মার্চ", "04": "এপ্রিল",
+      "05": "মে", "06": "জুন", "07": "জুলাই", "08": "আগস্ট",
+      "09": "সেপ্টেম্বর", "10": "অক্টোবর", "11": "নভেম্বর", "12": "ডিসেম্বর",
+      "ALL_12": "সম্পূর্ণ ১২ মাস (পুরো বছর)",
+      "CUSTOM_RANGE": "নির্দিষ্ট মাস থেকে প্রতি"
+    };
+
+    function countFridaysInMonth(year, monthCode) {
+      const y = parseInt(year, 10);
+      const m = parseInt(monthCode, 10);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      let fridays = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        if (new Date(y, m - 1, d).getDay() === 5) fridays++;
+      }
+      return fridays;
+    }
+
+    function createDefaultMonthConfig(year, monthCode) {
+      const y = parseInt(year, 10);
+      const m = parseInt(monthCode, 10);
+      const totalDays = new Date(y, m, 0).getDate();
+      const fridays = countFridaysInMonth(y, monthCode);
+      const classDays = Math.max(1, totalDays - fridays);
+      return { classDays, closedDays: 0, fridays, kafilaDays: 0 };
+    }
+
+    function createDefaultYearBucket(year) {
+      const monthSettings = {};
+      monthCodesList.forEach(mc => {
+        monthSettings[mc] = createDefaultMonthConfig(year, mc);
+      });
+      return {
+        branches: [],
+        classes: [...defaultClasses],
+        students: [],
+        pendingApplications: [],
+        monthSettings,
+        bonusPctByStudent: {}
+      };
+    }
+
+    function getCurrentYearStr() {
+      return String(new Date().getFullYear());
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      const offset = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - offset).toISOString().split("T")[0];
+    }
+
+    function getSelectedYear() {
+      const dateVal = document.getElementById("attendanceDateInput").value || getTodayStr();
+      return (dateVal.split("-")[0]) || getCurrentYearStr();
+    }
+
+    function ensureYearBucket(yearStr) {
+      const y = String(yearStr || getCurrentYearStr());
+      if (!store.years || typeof store.years !== "object") store.years = {};
+      if (!store.years[y]) store.years[y] = createDefaultYearBucket(y);
+      const bucket = store.years[y];
+      if (!Array.isArray(bucket.branches)) bucket.branches = [];
+      if (!Array.isArray(bucket.classes) || !bucket.classes.length) {
+        bucket.classes = [...defaultClasses];
+      } else {
+        if (!bucket.classes.some(c => c.toLowerCase() === "special grade")) {
+          bucket.classes.unshift("special grade");
+        }
+        ["6th year", "7th year"].forEach(extraCls => {
+          if (!bucket.classes.includes(extraCls)) {
+            const finalIdx = bucket.classes.indexOf("Final year");
+            if (finalIdx >= 0) bucket.classes.splice(finalIdx, 0, extraCls);
+            else bucket.classes.push(extraCls);
+          }
+        });
+      }
+      if (!Array.isArray(bucket.students)) bucket.students = [];
+      if (!Array.isArray(bucket.pendingApplications)) bucket.pendingApplications = [];
+      if (!bucket.monthSettings || typeof bucket.monthSettings !== "object") bucket.monthSettings = {};
+      monthCodesList.forEach(mc => {
+        if (!bucket.monthSettings[mc]) bucket.monthSettings[mc] = createDefaultMonthConfig(y, mc);
+      });
+      if (!bucket.bonusPctByStudent || typeof bucket.bonusPctByStudent !== "object") bucket.bonusPctByStudent = {};
+      return bucket;
+    }
+
+    const defaultStore = {
+      adminAuth: { username: "admin", password: "admin123" },
+      years: {},
+      attendance: {}
+    };
+
+    const initialYear = getCurrentYearStr();
+    defaultStore.years[initialYear] = {
+      branches: [
+        { id: "br_1", name: "jamiatul madina hathazari", password: "1234" },
+        { id: "br_2", name: "jamiatul madina Faizan e madina dhaka", password: "1234" },
+        { id: "br_3", name: "jamiatul madina Rangpur", password: "1234" }
+      ],
+      classes: [...defaultClasses],
+      students: [],
+      pendingApplications: [],
+      monthSettings: {},
+      bonusPctByStudent: {}
+    };
+    monthCodesList.forEach(mc => {
+      defaultStore.years[initialYear].monthSettings[mc] = createDefaultMonthConfig(initialYear, mc);
+    });
+
+    let store = JSON.parse(JSON.stringify(defaultStore));
+    try {
+      const saved = JSON.parse(localStorage.getItem("jtm_bd_presentation_year_db"));
+      if (saved && typeof saved === "object") {
+        store = {
+          adminAuth: (saved.adminAuth && saved.adminAuth.password) ? saved.adminAuth : { username: "admin", password: "admin123" },
+          years: (saved.years && typeof saved.years === "object") ? saved.years : JSON.parse(JSON.stringify(defaultStore.years)),
+          attendance: (saved.attendance && typeof saved.attendance === "object") ? saved.attendance : {}
+        };
+      }
+    } catch (e) {}
+
+    let saveTimer = null;
+    function saveStore() {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem("jtm_bd_presentation_year_db", JSON.stringify(store));
+        } catch (e) {}
+      }, 250);
+    }
+
+    let session = null;
+    try {
+      const savedSession = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY));
+      if (savedSession && (savedSession.role === "admin" || (savedSession.role === "subadmin" && savedSession.branchId))) {
+        session = savedSession;
+      }
+    } catch (e) {}
+
+    function persistSession(sess) {
+      session = sess;
+      try {
+        if (sess) localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sess));
+        else localStorage.removeItem(SESSION_STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    // Password Hide / Show buttons on Login page
+    document.querySelectorAll(".toggle-pass-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const inputId = btn.getAttribute("data-target");
+        const inp = document.getElementById(inputId);
+        if (!inp) return;
+        const isHidden = inp.type === "password";
+        inp.type = isHidden ? "text" : "password";
+        btn.textContent = isHidden ? "হাইড (Hide)" : "শো (Show)";
+      });
+    });
+
+    function normalizeKey(str) {
+      return (str || "").toString().trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    let activeRecoveryOtp = null;
+    let currentStats = { total: 0, present: 0, absent: 0, leave: 0 };
+
+    function isWithinLast7Days(dateStr) {
+      if (!dateStr) return false;
+      const today = new Date(getTodayStr() + "T00:00:00");
+      const target = new Date(dateStr + "T00:00:00");
+      const diffDays = Math.floor((today - target) / (1000 * 60 * 60 * 24));
+      return diffDays >= 0 && diffDays <= 7;
+    }
+
+    function updatePendingBadge() {
+      const yearBucket = ensureYearBucket(getSelectedYear());
+      const count = yearBucket.pendingApplications.length;
+      const badge = document.getElementById("pendingAppsBadge");
+      if (badge) badge.textContent = count;
+    }
+
+    function refreshAllDropdowns() {
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+      document.getElementById("excelTargetYearLabel").textContent = yearStr;
+      updatePendingBadge();
+
+      const subLoginSel = document.getElementById("subadminBranchSelect");
+      const prevSubLogin = subLoginSel.value;
+      const subOpts = [
+        yearBucket.branches.length
+          ? `<option value="">-- আপনার মাদ্রাসার শাখা নির্বাচন করুন (${yearStr}) --</option>`
+          : `<option value="">-- ${yearStr} সালে কোনো শাখা যুক্ত করা হয়নি --</option>`
+      ];
+      yearBucket.branches.forEach(b => subOpts.push(`<option value="${b.id}">${b.name}</option>`));
+      subLoginSel.innerHTML = subOpts.join("");
+      subLoginSel.value = (prevSubLogin && yearBucket.branches.some(b => b.id === prevSubLogin)) ? prevSubLogin : "";
+
+      const madFilter = document.getElementById("madrasahFilterSelect");
+      const prevMadFilter = madFilter.value;
+      const madOpts = [`<option value="ALL">সকল মাদ্রাসা (All Madrasahs)</option>`];
+      yearBucket.branches.forEach(b => madOpts.push(`<option value="${b.id}">${b.name}</option>`));
+      madFilter.innerHTML = madOpts.join("");
+      madFilter.value = (prevMadFilter && yearBucket.branches.some(b => b.id === prevMadFilter)) ? prevMadFilter : "ALL";
+
+      const clsFilter = document.getElementById("classFilterSelect");
+      const prevClsFilter = clsFilter.value;
+      const clsOpts = [`<option value="ALL">সকল ক্লাস (All Classes)</option>`];
+      yearBucket.classes.forEach(c => clsOpts.push(`<option value="${c}">${c}</option>`));
+      clsFilter.innerHTML = clsOpts.join("");
+      clsFilter.value = (prevClsFilter && yearBucket.classes.includes(prevClsFilter)) ? prevClsFilter : "ALL";
+    }
+
+    function renderBranchListTable() {
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+      const tbody = document.getElementById("branchListTable");
+      tbody.innerHTML = yearBucket.branches.length
+        ? yearBucket.branches.map(b => `
+            <tr>
+              <td><strong>${b.name}</strong></td>
+              <td><code>${b.password}</code></td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="openBranchPasswordModal('${b.id}')">পাসওয়ার্ড বদলান</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteBranch('${b.id}')">মুছুন</button>
+              </td>
+            </tr>`).join("")
+        : `<tr><td colspan="3" style="text-align:center; color:var(--muted);">${yearStr} সালে এখনো কোনো শাখা যুক্ত করা হয়নি।</td></tr>`;
+    }
+
+    function openBranchPasswordModal(branchId) {
+      const yearBucket = ensureYearBucket(getSelectedYear());
+      const branch = yearBucket.branches.find(b => b.id === branchId);
+      if (!branch) return;
+      document.getElementById("targetBranchIdInput").value = branch.id;
+      document.getElementById("targetBranchNameInput").value = branch.name;
+      document.getElementById("newBranchPasswordInput").value = branch.password;
+      document.getElementById("branchPasswordModal").classList.remove("hidden");
+    }
+
+    document.getElementById("closeBranchPassModal").addEventListener("click", () => document.getElementById("branchPasswordModal").classList.add("hidden"));
+    document.getElementById("cancelBranchPassModal").addEventListener("click", () => document.getElementById("branchPasswordModal").classList.add("hidden"));
+
+    document.getElementById("changeBranchPassForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (session?.role !== "admin") return;
+      const yearBucket = ensureYearBucket(getSelectedYear());
+      const bId = document.getElementById("targetBranchIdInput").value;
+      const newPass = document.getElementById("newBranchPasswordInput").value.trim();
+      if (!newPass) return alert("নতুন পাসওয়ার্ড লিখুন।");
+      const branch = yearBucket.branches.find(b => b.id === bId);
+      if (branch) {
+        branch.password = newPass;
+        saveStore();
+        renderBranchListTable();
+        document.getElementById("branchPasswordModal").classList.add("hidden");
+        alert(`"${branch.name}" শাখার পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে!`);
+      }
+    });
+
+    function deleteBranch(id) {
+      if (!confirm("এই শাখাটি মুছে ফেলতে চান?")) return;
+      const yearBucket = ensureYearBucket(getSelectedYear());
+      yearBucket.branches = yearBucket.branches.filter(b => b.id !== id);
+      saveStore();
+      refreshAllDropdowns();
+      renderBranchListTable();
+      refreshDashboard();
+    }
+
+    function doAdminLogin(e) {
+      if (e) e.preventDefault();
+      const u = (document.getElementById("adminUserInput").value || "").trim().toLowerCase();
+      const p = (document.getElementById("adminPassInput").value || "").trim();
+      if (u === (store.adminAuth.username || "admin").toLowerCase() && p === (store.adminAuth.password || "admin123")) {
+        persistSession({ role: "admin", branchId: "ALL", branchName: "কেন্দ্রীয় অ্যাডমিন" });
+        document.getElementById("adminPassInput").value = "";
+        openDashboard();
+      } else {
+        alert("অ্যাডমিন ইউজার আইডি বা পাসওয়ার্ড সঠিক নয়!");
+      }
+    }
+    document.getElementById("adminLoginForm").addEventListener("submit", doAdminLogin);
+
+    const forgotPassModal = document.getElementById("forgotPasswordModal");
+    document.getElementById("openForgotPassBtn").addEventListener("click", () => {
+      activeRecoveryOtp = null;
+      document.getElementById("otpSentNotice").classList.add("hidden");
+      document.getElementById("resetAdminPassWithOtpForm").reset();
+      forgotPassModal.classList.remove("hidden");
+    });
+    document.getElementById("closeForgotPassModal").addEventListener("click", () => forgotPassModal.classList.add("hidden"));
+    document.getElementById("cancelForgotPassModal").addEventListener("click", () => forgotPassModal.classList.add("hidden"));
+
+    document.getElementById("sendOtpBtn").addEventListener("click", async () => {
+      const generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      activeRecoveryOtp = generatedOtp;
+      if (WHATSAPP_OTP_WEBHOOK_URL) {
+        try {
+          await fetch(WHATSAPP_OTP_WEBHOOK_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              recipients: RECOVERY_WHATSAPP_RECIPIENTS,
+              otp: generatedOtp,
+              message: `JTM BANGLADESH PRESENTATION Admin Password Reset OTP: ${generatedOtp}`
+            })
+          });
+        } catch (err) {}
+      }
+      const notice = document.getElementById("otpSentNotice");
+      notice.textContent = "হোয়াটসঅ্যাপ অ্যাকাউন্টে OTP পাঠানো হয়েছে। অনুগ্রহ করে হোয়াটসঅ্যাপ চেক করে কোডটি নিচে লিখুন।";
+      notice.classList.remove("hidden");
+    });
+
+    document.getElementById("resetAdminPassWithOtpForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const enteredOtp = (document.getElementById("otpCodeInput").value || "").trim();
+      const newPass = (document.getElementById("otpNewAdminPassInput").value || "").trim();
+      const confPass = (document.getElementById("otpConfirmAdminPassInput").value || "").trim();
+      if (!activeRecoveryOtp) return alert("আগে 'হোয়াটসঅ্যাপে OTP পাঠান' বাটনে ক্লিক করুন।");
+      if (enteredOtp !== activeRecoveryOtp) return alert("OTP কোড সঠিক নয়!");
+      if (newPass.length < 4) return alert("নতুন পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে।");
+      if (newPass !== confPass) return alert("নতুন পাসওয়ার্ড দুটির মিল নেই!");
+      store.adminAuth.password = newPass;
+      saveStore();
+      activeRecoveryOtp = null;
+      forgotPassModal.classList.add("hidden");
+      alert("নতুন অ্যাডমিন পাসওয়ার্ড সফলভাবে সেট করা হয়েছে! এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।");
+    });
+
+    document.getElementById("subadminLoginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+      const branchId = document.getElementById("subadminBranchSelect").value;
+      const pass = (document.getElementById("subadminPassInput").value || "").trim();
+      const branch = yearBucket.branches.find(b => b.id === branchId);
+      if (!branch) return alert(`${yearStr} সালের জন্য কোনো মাদ্রাসা শাখা নির্বাচন করা হয়নি।`);
+      if (branch.password === pass) {
+        persistSession({ role: "subadmin", branchId: branch.id, branchName: branch.name });
+        document.getElementById("subadminPassInput").value = "";
+        openDashboard();
+      } else {
+        alert("শাখার পাসওয়ার্ড সঠিক নয়!");
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      persistSession(null);
+      document.getElementById("dashboardSection").classList.add("hidden");
+      document.getElementById("headerUserArea").classList.add("hidden");
+      document.getElementById("loginSection").classList.remove("hidden");
+    });
+
+    function openDashboard() {
+      document.getElementById("loginSection").classList.add("hidden");
+      document.getElementById("dashboardSection").classList.remove("hidden");
+      document.getElementById("headerUserArea").classList.remove("hidden");
+      const dateEl = document.getElementById("attendanceDateInput");
+      if (!dateEl.value) dateEl.value = getTodayStr();
+      refreshAllDropdowns();
+      applyRoleVisibility();
+      refreshDashboard();
+    }
+
+    function applyRoleVisibility() {
+      if (!session) return;
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+      const madFilterBox = document.getElementById("madrasahFilterContainer");
+      const madFilterSel = document.getElementById("madrasahFilterSelect");
+
+      if (session.role === "admin") {
+        document.getElementById("userRoleBadge").textContent = `Admin • ${yearStr} সাল`;
+        madFilterBox.classList.remove("hidden");
+        madFilterSel.disabled = false;
+        ["openAdmissionAppsBtn", "openPctConfigModalBtn", "openAddStudentBtn", "openManageBranchesBtn", "openAdminPasswordBtn", "adminActionCol", "excelImportSection"]
+          .forEach(id => document.getElementById(id).classList.remove("hidden"));
+      } else {
+        const matchedBranch = yearBucket.branches.find(b => b.id === session.branchId);
+        document.getElementById("userRoleBadge").textContent = `Sub-admin • ${yearStr} • ${matchedBranch ? matchedBranch.name : session.branchName}`;
+        madFilterSel.innerHTML = matchedBranch
+          ? `<option value="${matchedBranch.id}">${matchedBranch.name}</option>`
+          : `<option value="${session.branchId}">${session.branchName} (${yearStr} সালে শাখা নেই)</option>`;
+        madFilterSel.value = session.branchId;
+        madFilterSel.disabled = true;
+        madFilterBox.classList.remove("hidden");
+        ["openAdmissionAppsBtn", "openPctConfigModalBtn", "openManageBranchesBtn", "openAdminPasswordBtn", "adminActionCol", "excelImportSection"]
+          .forEach(id => document.getElementById(id).classList.add("hidden"));
+        document.getElementById("openAddStudentBtn").classList.remove("hidden");
+      }
+      updatePendingBadge();
+    }
+
+    function getFilteredStudents(overrideBranchId = null) {
+      if (!session) return [];
+      const yearBucket = ensureYearBucket(getSelectedYear());
+      const activeBranchId = overrideBranchId !== null
+        ? overrideBranchId
+        : (session.role === "subadmin" ? session.branchId : (document.getElementById("madrasahFilterSelect").value || "ALL"));
+      const activeClass = document.getElementById("classFilterSelect").value || "ALL";
+      return yearBucket.students.filter(st =>
+        (activeBranchId === "ALL" || st.branchId === activeBranchId) &&
+        (activeClass === "ALL" || st.className === activeClass)
+      );
+    }
+
+    function renderStatsDOM() {
+      document.getElementById("statTotal").textContent = currentStats.total;
+      document.getElementById("statPresent").textContent = currentStats.present;
+      document.getElementById("statAbsent").textContent = currentStats.absent;
+      document.getElementById("statLeave").textContent = currentStats.leave;
+    }
+
+    function refreshDashboard() {
+      if (!session) return;
+      const selectedDate = document.getElementById("attendanceDateInput").value || getTodayStr();
+      const yearStr = getSelectedYear();
+      ensureYearBucket(yearStr);
+      updatePendingBadge();
+
+      document.getElementById("selectedDateLabel").textContent = `তারিখ: ${selectedDate} (সাল: ${yearStr})`;
+      document.getElementById("excelTargetYearLabel").textContent = yearStr;
+
+      const canEdit = session.role === "admin" || isWithinLast7Days(selectedDate);
+      const banner = document.getElementById("permissionBanner");
+      if (session.role === "admin") {
+        banner.className = "alert alert-info";
+        banner.textContent = `অ্যাডমিন প্যানেল (${yearStr} সাল): এখান থেকে সরাসরি ছাত্র যুক্ত করা যাবে এবং সাব-অ্যাডমিনদের 'ভর্তির আবেদন' এক্সেপ্ট/রিজেক্ট করা যাবে।`;
+      } else if (canEdit) {
+        banner.className = "alert alert-info";
+        banner.textContent = `শাখা প্যানেল (${yearStr} সাল • ${session.branchName}): '+ Add Student' দিয়ে ছাত্র পাঠালে তা অ্যাডমিনের অনুমোদনের পর লিস্টে যুক্ত হবে। বিগত ৭ দিনের ভেতরের হাজিরা পরিবর্তন করা যাবে।`;
+      } else {
+        banner.className = "alert alert-warn";
+        banner.textContent = `লক করা তারিখ (${selectedDate}): ৭ দিনের পুরোনো তারিখের হাজিরা সাব-অ্যাডমিন পরিবর্তন করতে পারবেন না (শুধুমাত্র দেখতে, পার্সেন্টেজ ও ডকুমেন্ট সেভ করতে পারবেন)।`;
+      }
+
+      const list = getFilteredStudents();
+      const tbody = document.getElementById("studentTableBody");
+      let pCount = 0, aCount = 0, lCount = 0;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:22px; color:var(--muted);">${yearStr} সালের এই ফিল্টার/তারিখে কোনো ছাত্রের ডাটা নেই।</td></tr>`;
+        currentStats = { total: 0, present: 0, absent: 0, leave: 0 };
+        renderStatsDOM();
+        return;
+      }
+
+      const disabledAttr = canEdit ? "" : "disabled";
+      const isAdmin = session.role === "admin";
+      const rowsHtml = new Array(list.length);
+
+      for (let i = 0; i < list.length; i++) {
+        const st = list[i];
+        const status = store.attendance[`${selectedDate}_${st.id}`] || "";
+        if (status === "present") pCount++;
+        else if (status === "absent") aCount++;
+        else if (status === "leave") lCount++;
+
+        rowsHtml[i] = `
+          <tr id="row_${st.id}">
+            <td class="col-serial">${i + 1}</td>
+            <td class="col-att">
+              <div class="att-group" data-stid="${st.id}">
+                <button type="button" ${disabledAttr} data-status="present" class="att-btn present ${status === 'present' ? 'active' : ''}">উপস্থিত</button>
+                <button type="button" ${disabledAttr} data-status="absent" class="att-btn absent ${status === 'absent' ? 'active' : ''}">অনুপস্থিত</button>
+                <button type="button" ${disabledAttr} data-status="leave" class="att-btn leave ${status === 'leave' ? 'active' : ''}">ছুটি</button>
+              </div>
+            </td>
+            <td class="col-name-en">${st.nameEn}</td>
+            <td class="col-father-en">${st.fatherEn}</td>
+            <td class="col-urdu urdu-text">${st.nameUr}</td>
+            <td class="col-urdu urdu-text">${st.fatherUr}</td>
+            <td class="col-dob">${st.dob}</td>
+            <td class="col-class"><span class="badge" style="background:#fef3c7; color:#92400e;">${st.className}</span></td>
+            <td class="col-madrasah">${st.madrasahName}</td>
+            ${isAdmin ? `<td class="col-action"><button type="button" class="btn btn-danger btn-sm" data-delid="${st.id}">মুছুন</button></td>` : ""}
+          </tr>
+        `;
+      }
+
+      tbody.innerHTML = rowsHtml.join("");
+      currentStats = { total: list.length, present: pCount, absent: aCount, leave: lCount };
+      renderStatsDOM();
+    }
+
+    document.getElementById("studentTableBody").addEventListener("click", (e) => {
+      const attBtn = e.target.closest(".att-btn");
+      if (attBtn) {
+        if (attBtn.disabled) return;
+        const group = attBtn.closest(".att-group");
+        const studentId = group.getAttribute("data-stid");
+        const newStatus = attBtn.getAttribute("data-status");
+        const selectedDate = document.getElementById("attendanceDateInput").value || getTodayStr();
+
+        if (session.role !== "admin" && !isWithinLast7Days(selectedDate)) {
+          return alert("৭ দিনের পুরোনো তারিখের হাজিরা পরিবর্তন করা যাবে না।");
+        }
+
+        const key = `${selectedDate}_${studentId}`;
+        const prevStatus = store.attendance[key] || "";
+        if (prevStatus === newStatus) return;
+
+        store.attendance[key] = newStatus;
+
+        const btns = group.querySelectorAll(".att-btn");
+        for (let i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle("active", btns[i].getAttribute("data-status") === newStatus);
+        }
+
+        if (prevStatus === "present") currentStats.present--;
+        else if (prevStatus === "absent") currentStats.absent--;
+        else if (prevStatus === "leave") currentStats.leave--;
+
+        if (newStatus === "present") currentStats.present++;
+        else if (newStatus === "absent") currentStats.absent++;
+        else if (newStatus === "leave") currentStats.leave++;
+
+        renderStatsDOM();
+        saveStore();
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-delid]");
+      if (delBtn) {
+        if (session?.role !== "admin") return;
+        if (!confirm("এই ছাত্রের তথ্য মুছে ফেলতে চান?")) return;
+        const stId = delBtn.getAttribute("data-delid");
+        const yearBucket = ensureYearBucket(getSelectedYear());
+        yearBucket.students = yearBucket.students.filter(s => s.id !== stId);
+        saveStore();
+        refreshDashboard();
+      }
+    });
+
+    // Admission Applications (Admin Accept / Reject)
+    const admissionAppsModal = document.getElementById("admissionAppsModal");
+
+    function renderAdmissionApplicationsTable() {
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+      document.getElementById("appsYearTitle").textContent = `${yearStr} সাল`;
+      updatePendingBadge();
+
+      const tbody = document.getElementById("admissionAppsTableBody");
+      const apps = yearBucket.pendingApplications;
+
+      if (!apps.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:22px; color:var(--muted);">${yearStr} সালে কোনো নতুন ভর্তির আবেদন পেন্ডিং নেই।</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = apps.map((app, idx) => `
+        <tr>
+          <td><strong>${idx + 1}</strong></td>
+          <td><strong>${app.nameEn}</strong></td>
+          <td>${app.fatherEn}</td>
+          <td class="urdu-text">${app.nameUr}</td>
+          <td class="urdu-text">${app.fatherUr}</td>
+          <td>${app.dob}</td>
+          <td><span class="badge" style="background:#fef3c7; color:#92400e;">${app.className}</span></td>
+          <td>${app.madrasahName}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-success btn-sm" onclick="acceptAdmissionApp('${app.id}')">এক্সেপ্ট (Accept)</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="rejectAdmissionApp('${app.id}')">রিজেক্ট (Reject)</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function acceptAdmissionApp(appId) {
+      if (session?.role !== "admin") return;
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+      const appIdx = yearBucket.pendingApplications.findIndex(a => a.id === appId);
+      if (appIdx === -1) return;
+
+      const app = yearBucket.pendingApplications[appIdx];
+      yearBucket.students.push({
+        id: "st_" + yearStr + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        nameEn: app.nameEn,
+        fatherEn: app.fatherEn,
+        nameUr: app.nameUr,
+        fatherUr: app.fatherUr,
+        dob: app.dob,
+        className: app.className,
+        branchId: app.branchId,
+        madrasahName: app.madrasahName
+      });
+      yearBucket.pendingApplications.splice(appIdx, 1);
+
+      saveStore();
+      renderAdmissionApplicationsTable();
+      refreshDashboard();
+      alert(`"${app.nameEn}" ছাত্রের আবেদন এক্সেপ্ট করা হয়েছে এবং লিস্টে যুক্ত হয়েছে!`);
+    }
+
+    function rejectAdmissionApp(appId) {
+      if (session?.role !== "admin") return;
+      if (!confirm("এই ভর্তির আবেদনটি রিজেক্ট (বাতিল) করতে চান?")) return;
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+      const appIdx = yearBucket.pendingApplications.findIndex(a => a.id === appId);
+      if (appIdx === -1) return;
+
+      const app = yearBucket.pendingApplications[appIdx];
+      yearBucket.pendingApplications.splice(appIdx, 1);
+
+      saveStore();
+      renderAdmissionApplicationsTable();
+      refreshDashboard();
+      alert(`"${app.nameEn}" ছাত্রের আবেদনটি রিজেক্ট করা হয়েছে।`);
+    }
+
+    document.getElementById("openAdmissionAppsBtn").addEventListener("click", () => {
+      if (session?.role !== "admin") return;
+      renderAdmissionApplicationsTable();
+      admissionAppsModal.classList.remove("hidden");
+    });
+    document.getElementById("closeAdmissionAppsModal").addEventListener("click", () => admissionAppsModal.classList.add("hidden"));
+
+    // Percentage Calendar Config
+    const pctConfigModal = document.getElementById("pctConfigModal");
+
+    function computeEffectiveClassDays(cfg) {
+      const cls = Math.max(1, parseInt(cfg.classDays, 10) || 1);
+      const closed = Math.max(0, parseInt(cfg.closedDays, 10) || 0);
+      const kafila = Math.max(0, parseInt(cfg.kafilaDays, 10) || 0);
+      return Math.max(1, cls - closed - kafila);
+    }
+
+    document.getElementById("openPctConfigModalBtn").addEventListener("click", () => {
+      if (session?.role !== "admin") return;
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+      document.getElementById("pctConfigYearTitle").textContent = `${yearStr} সাল`;
+      const tbody = document.getElementById("pctConfigTableBody");
+      tbody.innerHTML = monthCodesList.map(mc => {
+        const cfg = yearBucket.monthSettings[mc] || createDefaultMonthConfig(yearStr, mc);
+        return `
+          <tr data-month="${mc}">
+            <td><strong>${monthLabels[mc]}</strong></td>
+            <td><input type="number" min="1" max="31" class="cfg-class" value="${cfg.classDays}" style="width:85px;" /></td>
+            <td><input type="number" min="0" max="31" class="cfg-closed" value="${cfg.closedDays}" style="width:85px;" /></td>
+            <td><input type="number" min="0" max="10" class="cfg-friday" value="${cfg.fridays}" style="width:85px;" /></td>
+            <td><input type="number" min="0" max="30" class="cfg-kafila" value="${cfg.kafilaDays}" style="width:95px;" /></td>
+            <td><strong class="cfg-eff">${computeEffectiveClassDays(cfg)} দিন</strong></td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("tr").forEach(tr => {
+        tr.querySelectorAll("input").forEach(inp => {
+          inp.addEventListener("input", () => {
+            tr.querySelector(".cfg-eff").textContent = `${computeEffectiveClassDays({
+              classDays: tr.querySelector(".cfg-class").value,
+              closedDays: tr.querySelector(".cfg-closed").value,
+              kafilaDays: tr.querySelector(".cfg-kafila").value
+            })} দিন`;
+          });
+        });
+      });
+      pctConfigModal.classList.remove("hidden");
+    });
+
+    document.getElementById("closePctConfigModal").addEventListener("click", () => pctConfigModal.classList.add("hidden"));
+    document.getElementById("cancelPctConfigModal").addEventListener("click", () => pctConfigModal.classList.add("hidden"));
+
+    document.getElementById("pctConfigForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (session?.role !== "admin") return;
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+      document.querySelectorAll("#pctConfigTableBody tr").forEach(tr => {
+        const mc = tr.getAttribute("data-month");
+        yearBucket.monthSettings[mc] = {
+          classDays: Math.max(1, parseInt(tr.querySelector(".cfg-class").value, 10) || 1),
+          closedDays: Math.max(0, parseInt(tr.querySelector(".cfg-closed").value, 10) || 0),
+          fridays: Math.max(0, parseInt(tr.querySelector(".cfg-friday").value, 10) || 0),
+          kafilaDays: Math.max(0, parseInt(tr.querySelector(".cfg-kafila").value, 10) || 0)
+        };
+      });
+      saveStore();
+      pctConfigModal.classList.add("hidden");
+      alert(`${yearStr} সালের মাসভিত্তিক ক্লাস দিবস, বন্ধ, শুক্রবার ও মাদানী কাফেলার কাস্টমাইজেশন সেভ হয়েছে!`);
+    });
+
+    // Percentage Report (Single Month, ALL_12, and CUSTOM_RANGE From-To)
+    const pctReportModal = document.getElementById("percentageReportModal");
+    const pctMonthSel = document.getElementById("pctMonthSelect");
+    const pctBranchSel = document.getElementById("pctBranchSelect");
+    const pctAdminRangeSel = document.getElementById("pctAdminRangeSelect");
+    const pctFromMonthSel = document.getElementById("pctFromMonthSelect");
+    const pctToMonthSel = document.getElementById("pctToMonthSelect");
+    const pctFromDateInp = document.getElementById("pctFromDateInput");
+    const pctToDateInp = document.getElementById("pctToDateInput");
+
+    function getStudentBonusPct(yearStr, studentId) {
+      const yearBucket = ensureYearBucket(yearStr);
+      const val = parseFloat(yearBucket.bonusPctByStudent[studentId] || 0);
+      return isNaN(val) ? 0 : val;
+    }
+
+    function matchesPctRangeFilter(pctValue, rangeVal) {
+      if (session?.role !== "admin" || !rangeVal || rangeVal === "ALL") return true;
+      const floor = parseInt(rangeVal, 10);
+      return floor === 100 ? pctValue >= 100 : (pctValue >= floor && pctValue < floor + 10);
+    }
+
+    function adjustStudentBonusPct(studentId, deltaPct) {
+      if (session?.role !== "admin") return;
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+      const curr = getStudentBonusPct(yearStr, studentId);
+      yearBucket.bonusPctByStudent[studentId] = Math.max(-100, Math.min(100, +(curr + deltaPct).toFixed(1)));
+      saveStore();
+      renderPercentageReport();
+    }
+
+    function resetStudentBonusPct(studentId) {
+      if (session?.role !== "admin") return;
+      const yearBucket = ensureYearBucket(getSelectedYear());
+      yearBucket.bonusPctByStudent[studentId] = 0;
+      saveStore();
+      renderPercentageReport();
+    }
+
+    document.getElementById("boostSelectedBranch10Btn").addEventListener("click", () => {
+      if (session?.role !== "admin") return;
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+      const branchId = pctBranchSel.value || "ALL";
+      const targets = yearBucket.students.filter(st => branchId === "ALL" || st.branchId === branchId);
+      if (!targets.length) return alert("এই ব্রাঞ্চে কোনো ছাত্র নেই।");
+      targets.forEach(st => {
+        yearBucket.bonusPctByStudent[st.id] = Math.min(100, +(getStudentBonusPct(yearStr, st.id) + 10).toFixed(1));
+      });
+      saveStore();
+      renderPercentageReport();
+      alert(`${targets.length} জন ছাত্রের পার্সেন্টেজ +10% বাড়ানো হয়েছে!`);
+    });
+
+    document.getElementById("boostAllYear10Btn").addEventListener("click", () => {
+      if (session?.role !== "admin") return;
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+      if (!yearBucket.students.length) return alert(`${yearStr} সালে কোনো ছাত্র নেই।`);
+      yearBucket.students.forEach(st => {
+        yearBucket.bonusPctByStudent[st.id] = Math.min(100, +(getStudentBonusPct(yearStr, st.id) + 10).toFixed(1));
+      });
+      saveStore();
+      renderPercentageReport();
+      alert(`${yearStr} সালের সকল ছাত্রের (${yearBucket.students.length} জন) পার্সেন্টেজ +10% বাড়ানো হয়েছে!`);
+    });
+
+    document.getElementById("resetAllBonusBtn").addEventListener("click", () => {
+      if (session?.role !== "admin") return;
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+      yearBucket.bonusPctByStudent = {};
+      saveStore();
+      renderPercentageReport();
+      alert(`${yearStr} সালের সকল অতিরিক্ত পার্সেন্টেজ রিসেট করা হয়েছে।`);
+    });
+
+    function applyPctModalRoleVisibility() {
+      const isAdmin = session?.role === "admin";
+      document.getElementById("pctAdminRangeFilterContainer").classList.toggle("hidden", !isAdmin);
+      document.getElementById("pctAdminBoostBox").classList.toggle("hidden", !isAdmin);
+      document.getElementById("pctAdminAdjustCol").classList.toggle("hidden", !isAdmin);
+      document.getElementById("pctCustomRangeBox").classList.toggle("hidden", pctMonthSel.value !== "CUSTOM_RANGE");
+    }
+
+    function populatePctBranchDropdown() {
+      const yearBucket = ensureYearBucket(getSelectedYear());
+      const branchBox = document.getElementById("pctBranchSelectContainer");
+      if (session?.role === "admin") {
+        branchBox.classList.remove("hidden");
+        const prevVal = pctBranchSel.value;
+        const opts = [`<option value="ALL">সকল শাখা (All Branches)</option>`];
+        yearBucket.branches.forEach(b => opts.push(`<option value="${b.id}">${b.name}</option>`));
+        pctBranchSel.innerHTML = opts.join("");
+        pctBranchSel.value = (prevVal && (prevVal === "ALL" || yearBucket.branches.some(b => b.id === prevVal))) ? prevVal : "ALL";
+      } else {
+        branchBox.classList.add("hidden");
+      }
+    }
+
+    function getCustomRangeMonths(yearStr) {
+      let m1 = parseInt(pctFromMonthSel.value || "01", 10);
+      let m2 = parseInt(pctToMonthSel.value || "12", 10);
+      if (m1 > m2) {
+        const tmp = m1;
+        m1 = m2;
+        m2 = tmp;
+      }
+      const codes = [];
+      for (let m = m1; m <= m2; m++) {
+        codes.push(String(m).padStart(2, "0"));
+      }
+      return { m1, m2, codes };
+    }
+
+    function getTargetWorkingDays(yearStr, monthCode) {
+      const yearBucket = ensureYearBucket(yearStr);
+      const y = parseInt(yearStr, 10);
+
+      if (monthCode === "ALL_12") {
+        let sum = 0, closedSum = 0, friSum = 0, kafilaSum = 0;
+        monthCodesList.forEach(mc => {
+          const cfg = yearBucket.monthSettings[mc] || createDefaultMonthConfig(yearStr, mc);
+          sum += computeEffectiveClassDays(cfg);
+          closedSum += (parseInt(cfg.closedDays, 10) || 0);
+          friSum += (parseInt(cfg.fridays, 10) || 0);
+          kafilaSum += (parseInt(cfg.kafilaDays, 10) || 0);
+        });
+        return { workingDays: Math.max(1, sum), closedSum, friSum, kafilaSum };
+      }
+
+      if (monthCode === "CUSTOM_RANGE") {
+        const { codes } = getCustomRangeMonths(yearStr);
+        let sum = 0, closedSum = 0, friSum = 0, kafilaSum = 0;
+        codes.forEach(mc => {
+          const cfg = yearBucket.monthSettings[mc] || createDefaultMonthConfig(yearStr, mc);
+          let eff = computeEffectiveClassDays(cfg);
+          let closed = parseInt(cfg.closedDays, 10) || 0;
+          let fri = parseInt(cfg.fridays, 10) || 0;
+          let kafila = parseInt(cfg.kafilaDays, 10) || 0;
+
+          const monthStart = `${y}-${mc}-01`;
+          const lastDay = new Date(y, parseInt(mc, 10), 0).getDate();
+          const monthEnd = `${y}-${mc}-${String(lastDay).padStart(2, "0")}`;
+
+          const fromD = pctFromDateInp.value || "";
+          const toD = pctToDateInp.value || "";
+
+          if ((fromD && fromD > monthEnd) || (toD && toD < monthStart)) {
+            eff = 0; closed = 0; fri = 0; kafila = 0;
+          } else {
+            const activeStart = (fromD && fromD > monthStart) ? fromD : monthStart;
+            const activeEnd = (toD && toD < monthEnd) ? toD : monthEnd;
+            const startDay = parseInt(activeStart.slice(8, 10), 10);
+            const endDay = parseInt(activeEnd.slice(8, 10), 10);
+            const selectedDaysCount = Math.max(1, endDay - startDay + 1);
+            if (selectedDaysCount < lastDay) {
+              const ratio = selectedDaysCount / lastDay;
+              eff = Math.max(1, Math.round(eff * ratio));
+              closed = Math.round(closed * ratio);
+              kafila = Math.round(kafila * ratio);
+              let fCount = 0;
+              for (let d = startDay; d <= endDay; d++) {
+                if (new Date(y, parseInt(mc, 10) - 1, d).getDay() === 5) fCount++;
+              }
+              fri = fCount;
+            }
+          }
+
+          sum += eff;
+          closedSum += closed;
+          friSum += fri;
+          kafilaSum += kafila;
+        });
+
+        return { workingDays: Math.max(1, sum), closedSum, friSum, kafilaSum };
+      }
+
+      const cfg = yearBucket.monthSettings[monthCode] || createDefaultMonthConfig(yearStr, monthCode);
+      return {
+        workingDays: computeEffectiveClassDays(cfg),
+        closedSum: parseInt(cfg.closedDays, 10) || 0,
+        friSum: parseInt(cfg.fridays, 10) || 0,
+        kafilaSum: parseInt(cfg.kafilaDays, 10) || 0
+      };
+    }
+
+    function getPeriodLabelText(yearStr, monthCode) {
+      if (monthCode === "CUSTOM_RANGE") {
+        const { m1, m2 } = getCustomRangeMonths(yearStr);
+        const c1 = String(m1).padStart(2, "0");
+        const c2 = String(m2).padStart(2, "0");
+        let label = `${monthLabels[c1]} থেকে ${monthLabels[c2]} (${yearStr})`;
+        const fDate = pctFromDateInp.value;
+        const tDate = pctToDateInp.value;
+        if (fDate || tDate) {
+          label += ` [${fDate || "শুরু"} — ${tDate || "শেষ"}]`;
+        }
+        return label;
+      }
+      return `${monthLabels[monthCode]} (${yearStr})`;
+    }
+
+    function buildPercentageSheetRows(yearStr, monthCode, branchOverride, rangeOverride = "ALL") {
+      const students = getFilteredStudents(branchOverride);
+      const dates = getDatesForPeriod(yearStr, monthCode);
+      const { workingDays } = getTargetWorkingDays(yearStr, monthCode);
+      const activeRange = session?.role === "admin" ? (rangeOverride || "ALL") : "ALL";
+      const isAdmin = session?.role === "admin";
+
+      const result = [];
+      for (let i = 0; i < students.length; i++) {
+        const st = students[i];
+        let present = 0, absent = 0, leave = 0;
+        for (let d = 0; d < dates.length; d++) {
+          const status = store.attendance[`${dates[d]}_${st.id}`] || "";
+          if (status === "present") present++;
+          else if (status === "absent") absent++;
+          else if (status === "leave") leave++;
+        }
+        const basePct = (present / Math.max(1, workingDays)) * 100;
+        const bonusPct = isAdmin ? getStudentBonusPct(yearStr, st.id) : 0;
+        const finalPct = Math.max(0, Math.min(100, +(basePct + bonusPct).toFixed(1)));
+        if (matchesPctRangeFilter(finalPct, activeRange)) {
+          result.push({
+            serial: result.length + 1,
+            st, present, absent, leave, workingDays, bonusPct,
+            pctValue: finalPct,
+            pctText: finalPct.toFixed(1) + "%"
+          });
+        }
+      }
+      return result;
+    }
+
+    function renderPercentageReport() {
+      const yearStr = getSelectedYear();
+      const monthCode = pctMonthSel.value;
+      document.getElementById("pctActiveYearDisplay").value = `${yearStr} সাল`;
+      applyPctModalRoleVisibility();
+
+      const selectedBranchOverride = session?.role === "admin" ? (pctBranchSel.value || "ALL") : session?.branchId;
+      const selectedRange = session?.role === "admin" ? (pctAdminRangeSel.value || "ALL") : "ALL";
+      const branchLabel = session?.role === "admin" ? (pctBranchSel.selectedOptions[0]?.textContent || "সকল শাখা") : session?.branchName;
+      const rangeLabel = session?.role === "admin" && selectedRange !== "ALL" ? `${selectedRange}% রেঞ্জ` : "সকল পার্সেন্টেজ";
+      const periodText = getPeriodLabelText(yearStr, monthCode);
+
+      const { workingDays, closedSum, friSum, kafilaSum } = getTargetWorkingDays(yearStr, monthCode);
+      const rows = buildPercentageSheetRows(yearStr, monthCode, selectedBranchOverride, selectedRange);
+
+      document.getElementById("pctCalendarSummaryBox").innerHTML = `
+        <strong>শাখা:</strong> ${branchLabel} | <strong>সময়কাল:</strong> ${periodText}
+        ${session?.role === "admin" ? ` | <strong>ফিল্টার:</strong> ${rangeLabel} | <strong>মিলছে:</strong> <span style="color:#0f4c3a; font-weight:700;">${rows.length} জন ছাত্র</span>` : ""}<br/>
+        কার্যকরী ক্লাস দিবস: <strong>${workingDays} দিন</strong> | বন্ধ: <strong>${closedSum} দিন</strong> | শুক্রবার: <strong>${friSum} দিন</strong> | মাদানী কাফেলা: <strong>${kafilaSum} দিন</strong>
+      `;
+
+      const tbody = document.getElementById("percentageReportBody");
+      const isAdmin = session?.role === "admin";
+      const colSpanCount = isAdmin ? 13 : 12;
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${colSpanCount}" style="text-align:center; padding:20px; color:var(--muted);">${yearStr} সালে এই শাখা/ফিল্টারে কোনো ছাত্র পাওয়া যায়নি।</td></tr>`;
+        return;
+      }
+
+      const htmlArr = new Array(rows.length);
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        const bonusBadge = isAdmin && r.bonusPct !== 0
+          ? `<span class="bonus-tag">${r.bonusPct > 0 ? "+" + r.bonusPct + "%" : r.bonusPct + "%"}</span>`
+          : "";
+        const adminAdjustCell = isAdmin ? `
+          <td class="pct-col-adjust">
+            <div style="display:flex; gap:4px; flex-wrap:nowrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="adjustStudentBonusPct('${r.st.id}', 1)">+1%</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="adjustStudentBonusPct('${r.st.id}', 5)">+5%</button>
+              <button type="button" class="btn btn-accent btn-sm" onclick="adjustStudentBonusPct('${r.st.id}', 10)">+10%</button>
+              ${r.bonusPct !== 0 ? `<button type="button" class="btn btn-outline btn-sm" onclick="resetStudentBonusPct('${r.st.id}')">রিসেট</button>` : ""}
+            </div>
+          </td>
+        ` : "";
+
+        htmlArr[i] = `
+          <tr>
+            <td class="pct-col-sl">${r.serial}</td>
+            <td class="pct-col-name"><strong>${r.st.nameEn}</strong></td>
+            <td class="pct-col-pct"><span class="pct-pill">${r.pctText}</span>${bonusBadge}</td>
+            <td class="pct-col-num" style="color:var(--success); font-weight:700;">${r.present}</td>
+            <td class="pct-col-num" style="color:var(--danger); font-weight:700;">${r.absent}</td>
+            <td class="pct-col-num" style="color:var(--warning); font-weight:700;">${r.leave}</td>
+            <td class="pct-col-num">${r.workingDays} দিন</td>
+            <td class="pct-col-text">${r.st.fatherEn}</td>
+            <td class="pct-col-urdu urdu-text">${r.st.nameUr}</td>
+            <td class="pct-col-urdu urdu-text">${r.st.fatherUr}</td>
+            <td class="pct-col-text"><span class="badge" style="background:#fef3c7; color:#92400e; font-size:0.74rem; padding:3px 8px;">${r.st.className}</span></td>
+            <td class="pct-col-madrasah">${r.st.madrasahName}</td>
+            ${adminAdjustCell}
+          </tr>
+        `;
+      }
+      tbody.innerHTML = htmlArr.join("");
+    }
+
+    document.getElementById("downloadPctExcelBtn").addEventListener("click", () => {
+      if (typeof XLSX === "undefined") return alert("এক্সেল লাইব্রেরি লোড হচ্ছে, অনুগ্রহ করে ২ সেকেন্ড পর আবার ক্লিক করুন।");
+      const yearStr = getSelectedYear();
+      const monthCode = pctMonthSel.value;
+      const selectedBranchOverride = session?.role === "admin" ? (pctBranchSel.value || "ALL") : session?.branchId;
+      const selectedRange = session?.role === "admin" ? (pctAdminRangeSel.value || "ALL") : "ALL";
+      const rows = buildPercentageSheetRows(yearStr, monthCode, selectedBranchOverride, selectedRange);
+      if (rows.length === 0) return alert(`${yearStr} সালের এই শাখা/ফিল্টারে কোনো ছাত্রের ডাটা নেই।`);
+
+      const periodText = getPeriodLabelText(yearStr, monthCode);
+      const sheetData = rows.map(r => {
+        const obj = {
+          "SL": r.serial, "Year": yearStr, "Period": periodText,
+          "Student Name (EN)": r.st.nameEn, "Father Name (EN)": r.st.fatherEn,
+          "Student Name (UR)": r.st.nameUr, "Father Name (UR)": r.st.fatherUr,
+          "Class": r.st.className, "Madrasah": r.st.madrasahName,
+          "Present Days": r.present, "Absent Days": r.absent, "Leave Days": r.leave,
+          "Scheduled Class Days": r.workingDays
+        };
+        if (session?.role === "admin") {
+          obj["Filter Range"] = selectedRange === "ALL" ? "All" : `${selectedRange}%`;
+          obj["Added Bonus %"] = `${r.bonusPct}%`;
+        }
+        obj["Attendance %"] = r.pctText;
+        return obj;
+      });
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(sheetData);
+      const rangeTag = selectedRange !== "ALL" ? `_F${selectedRange}` : "";
+      const periodSlug = monthCode === "ALL_12"
+        ? "12_Months"
+        : (monthCode === "CUSTOM_RANGE" ? `Range_M${pctFromMonthSel.value}_to_M${pctToMonthSel.value}` : "Month_" + monthCode);
+      const sheetName = `Pct_${periodSlug}_${yearStr}${rangeTag}`;
+      XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0, 31));
+      XLSX.writeFile(wb, `JTM_Percentage_${yearStr}_${periodSlug}${rangeTag}.xlsx`);
+    });
+
+    document.getElementById("downloadPctPdfBtn").addEventListener("click", () => {
+      const yearStr = getSelectedYear();
+      const monthCode = pctMonthSel.value;
+      const selectedBranchOverride = session?.role === "admin" ? (pctBranchSel.value || "ALL") : session?.branchId;
+      const selectedRange = session?.role === "admin" ? (pctAdminRangeSel.value || "ALL") : "ALL";
+      const branchLabel = session?.role === "admin" ? (pctBranchSel.selectedOptions[0]?.textContent || "সকল শাখা") : session?.branchName;
+      const rows = buildPercentageSheetRows(yearStr, monthCode, selectedBranchOverride, selectedRange);
+      if (rows.length === 0) return alert(`${yearStr} সালের এই শাখা/ফিল্টারে কোনো ছাত্রের ডাটা নেই।`);
+
+      const periodTitle = getPeriodLabelText(yearStr, monthCode);
+      const rangeInfo = session?.role === "admin" && selectedRange !== "ALL" ? ` | ফিল্টার: <strong>${selectedRange}%</strong>` : "";
+      const printWin = window.open("", "_blank");
+      if (!printWin) return alert("ব্রাউজারে পপ-আপ ব্লক করা থাকতে পারে। অনুগ্রহ করে পপ-আপ চালু করে আবার চেষ্টা করুন।");
+
+      const tableRowsHtml = rows.map(r => `
+        <tr>
+          <td>${r.serial}</td>
+          <td><strong>${r.st.nameEn}</strong></td>
+          <td>${r.st.fatherEn}</td>
+          <td>${r.st.nameUr}</td>
+          <td>${r.st.fatherUr}</td>
+          <td>${r.st.className}</td>
+          <td>${r.st.madrasahName}</td>
+          <td style="color:#16a34a; font-weight:700;">${r.present}</td>
+          <td style="color:#dc2626; font-weight:700;">${r.absent}</td>
+          <td style="color:#ca8a04; font-weight:700;">${r.leave}</td>
+          <td>${r.workingDays} দিন</td>
+          <td><strong>${r.pctText}</strong>${session?.role === "admin" && r.bonusPct !== 0 ? ` (${r.bonusPct > 0 ? "+" + r.bonusPct + "%" : r.bonusPct + "%"})` : ""}</td>
+        </tr>
+      `).join("");
+
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="bn">
+        <head>
+          <meta charset="UTF-8" />
+          <title>JTM BANGLADESH PRESENTATION — পার্সেন্টেজ শিট (${periodTitle})</title>
+          <style>
+            body { font-family: 'Noto Sans Bengali', 'Inter', sans-serif; padding: 20px; color: #0f172a; }
+            .header { text-align: center; border-bottom: 2px solid #0f4c3a; padding-bottom: 10px; margin-bottom: 16px; }
+            .header h1 { font-size: 20px; color: #0f4c3a; margin-bottom: 4px; }
+            .header p { font-size: 13px; color: #475569; }
+            table { width: 100%; border-collapse: collapse; font-size: 12px; }
+            th, td { border: 1px solid #cbd5e1; padding: 7px; text-align: center; }
+            th { background: #f1f5f9; font-weight: 700; }
+            td:nth-child(2), td:nth-child(3), td:nth-child(4), td:nth-child(5), td:nth-child(7) { text-align: left; }
+            @media print { .no-print { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>JTM BANGLADESH PRESENTATION</h1>
+            <p>উপস্থিতির পার্সেন্টেজ শিট — সময়কাল: <strong>${periodTitle}</strong> | শাখা: <strong>${branchLabel}</strong>${rangeInfo} | মোট ছাত্র: <strong>${rows.length}</strong> জন</p>
+            <button class="no-print" onclick="window.print()" style="margin-top:8px; padding:8px 16px; background:#0f4c3a; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:600;">PDF হিসেবে সেভ / প্রিন্ট করুন</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>ছাত্রের নাম (EN)</th><th>পিতার নাম (EN)</th><th>ছাত্রের নাম (UR)</th><th>পিতার নাম (UR)</th>
+                <th>ক্লাস</th><th>মাদ্রাসা</th><th>উপস্থিত</th><th>অনুপস্থিত</th><th>ছুটি</th><th>ক্লাস দিবস</th><th>পার্সেন্টেজ</th>
+              </tr>
+            </thead>
+            <tbody>${tableRowsHtml}</tbody>
+          </table>
+          <script>window.onload = function() { setTimeout(function(){ window.print(); }, 250); };<\/script>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
+    });
+
+    document.getElementById("openPercentageModalBtn").addEventListener("click", () => {
+      if (!session) return;
+      const mPart = (document.getElementById("attendanceDateInput").value || getTodayStr()).split("-")[1];
+      if (mPart && monthLabels[mPart] && pctMonthSel.value !== "CUSTOM_RANGE") pctMonthSel.value = mPart;
+      pctAdminRangeSel.value = "ALL";
+      populatePctBranchDropdown();
+      pctReportModal.classList.remove("hidden");
+      requestAnimationFrame(() => renderPercentageReport());
+    });
+
+    document.getElementById("closePercentageModal").addEventListener("click", () => pctReportModal.classList.add("hidden"));
+    pctMonthSel.addEventListener("change", renderPercentageReport);
+    pctBranchSel.addEventListener("change", renderPercentageReport);
+    pctAdminRangeSel.addEventListener("change", renderPercentageReport);
+    pctFromMonthSel.addEventListener("change", renderPercentageReport);
+    pctToMonthSel.addEventListener("change", renderPercentageReport);
+    pctFromDateInp.addEventListener("change", renderPercentageReport);
+    pctToDateInp.addEventListener("change", renderPercentageReport);
+
+    // Admin Appeal
+    const adminAppealModal = document.getElementById("adminAppealModal");
+    const appealBranchSel = document.getElementById("appealBranchSelect");
+
+    function populateAppealBranches() {
+      const yearBucket = ensureYearBucket(getSelectedYear());
+      const branchNames = new Set();
+      yearBucket.branches.forEach(b => { if (b && b.name) branchNames.add(b.name.trim()); });
+      if (session?.role === "subadmin" && session.branchName) branchNames.add(session.branchName.trim());
+
+      const opts = [`<option value="">-- ব্রাঞ্চের নাম নির্বাচন করুন --</option>`];
+      Array.from(branchNames).forEach(name => opts.push(`<option value="${name}">${name}</option>`));
+      appealBranchSel.innerHTML = opts.join("");
+
+      if (session?.role === "subadmin" && session.branchName && branchNames.has(session.branchName.trim())) {
+        appealBranchSel.value = session.branchName.trim();
+      }
+    }
+
+    document.getElementById("openAdminAppealBtn").addEventListener("click", () => {
+      document.getElementById("adminAppealForm").reset();
+      populateAppealBranches();
+      adminAppealModal.classList.remove("hidden");
+    });
+    document.getElementById("closeAdminAppealModal").addEventListener("click", () => adminAppealModal.classList.add("hidden"));
+    document.getElementById("cancelAdminAppealModal").addEventListener("click", () => adminAppealModal.classList.add("hidden"));
+
+    document.getElementById("adminAppealForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const branchName = appealBranchSel.value.trim();
+      const subject = document.getElementById("appealSubjectSelect").value.trim();
+      const messageText = document.getElementById("appealMessageInput").value.trim();
+      if (!branchName || !subject || !messageText) return alert("অনুগ্রহ করে ব্রাঞ্চের নাম, সাবজেক্ট এবং মেসেজ পূরণ করুন।");
+
+      const formattedMessage = [
+        "*অ্যাডমিন এর প্রতি আবেদন*",
+        "*JTM BANGLADESH PRESENTATION*",
+        "--------------------------------",
+        "*ব্রাঞ্চের নাম:* " + branchName,
+        "*সাবজেক্ট:* " + subject,
+        "*মেসেজ:*",
+        messageText
+      ].join("\n");
+
+      window.open(`https://wa.me/${ADMIN_APPEAL_WHATSAPP_NUMBER}?text=${encodeURIComponent(formattedMessage)}`, "_blank", "noopener");
+      adminAppealModal.classList.add("hidden");
+    });
+
+    // Export Attendance
+    const exportModal = document.getElementById("exportAttendanceModal");
+    const exportMonthSel = document.getElementById("exportMonthSelect");
+
+    function updateExportSummary() {
+      const mVal = exportMonthSel.value;
+      const yVal = getSelectedYear();
+      document.getElementById("exportYearDisplay").value = `${yVal} সাল`;
+      const students = getFilteredStudents();
+      const madLabel = session?.role === "subadmin" ? session.branchName : (document.getElementById("madrasahFilterSelect").selectedOptions[0]?.textContent || "সকল মাদ্রাসা");
+      const clsLabel = document.getElementById("classFilterSelect").selectedOptions[0]?.textContent || "সকল ক্লাস";
+      document.getElementById("exportScopeSummary").innerHTML = `
+        <strong>সাল:</strong> ${yVal} | <strong>মাদ্রাসা:</strong> ${madLabel} | <strong>ক্লাস:</strong> ${clsLabel}<br/>
+        <strong>সময়কাল:</strong> ${monthLabels[mVal]} (${yVal}) | <strong>মোট ছাত্র:</strong> ${students.length} জন
+      `;
+    }
+
+    document.getElementById("openExportModalBtn").addEventListener("click", () => {
+      if (!session) return;
+      const mPart = (document.getElementById("attendanceDateInput").value || getTodayStr()).split("-")[1];
+      if (mPart && monthLabels[mPart]) exportMonthSel.value = mPart;
+      updateExportSummary();
+      exportModal.classList.remove("hidden");
+    });
+    document.getElementById("closeExportModal").addEventListener("click", () => exportModal.classList.add("hidden"));
+    exportMonthSel.addEventListener("change", updateExportSummary);
+
+    function getDatesForPeriod(yearStr, monthCode) {
+      const y = parseInt(yearStr, 10);
+      const dates = [];
+
+      if (monthCode === "ALL_12") {
+        for (let m = 1; m <= 12; m++) {
+          const mm = String(m).padStart(2, "0");
+          const daysInMonth = new Date(y, m, 0).getDate();
+          for (let d = 1; d <= daysInMonth; d++) dates.push(`${y}-${mm}-${String(d).padStart(2, "0")}`);
+        }
+        return dates;
+      }
+
+      if (monthCode === "CUSTOM_RANGE") {
+        const { codes } = getCustomRangeMonths(yearStr);
+        const fDate = pctFromDateInp.value || "";
+        const tDate = pctToDateInp.value || "";
+        codes.forEach(mc => {
+          const m = parseInt(mc, 10);
+          const daysInMonth = new Date(y, m, 0).getDate();
+          for (let d = 1; d <= daysInMonth; d++) {
+            const ds = `${y}-${mc}-${String(d).padStart(2, "0")}`;
+            if ((!fDate || ds >= fDate) && (!tDate || ds <= tDate)) {
+              dates.push(ds);
+            }
+          }
+        });
+        return dates;
+      }
+
+      const m = parseInt(monthCode, 10);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      for (let d = 1; d <= daysInMonth; d++) dates.push(`${y}-${monthCode}-${String(d).padStart(2, "0")}`);
+      return dates;
+    }
+
+    function buildAttendanceReportData(yearStr, monthCode) {
+      const students = getFilteredStudents();
+      const dates = getDatesForPeriod(yearStr, monthCode);
+      const { workingDays } = getTargetWorkingDays(yearStr, monthCode);
+
+      const rows = students.map((st, index) => {
+        let present = 0, absent = 0, leave = 0;
+        const dayMap = {};
+        dates.forEach(dateStr => {
+          const status = store.attendance[`${dateStr}_${st.id}`] || "";
+          if (status === "present") { present++; dayMap[dateStr] = "P"; }
+          else if (status === "absent") { absent++; dayMap[dateStr] = "A"; }
+          else if (status === "leave") { leave++; dayMap[dateStr] = "L"; }
+          else { dayMap[dateStr] = "-"; }
+        });
+        const basePct = (present / Math.max(1, workingDays)) * 100;
+        const bonusPct = session?.role === "admin" ? getStudentBonusPct(yearStr, st.id) : 0;
+        const pctVal = Math.max(0, Math.min(100, +(basePct + bonusPct).toFixed(1)));
+        return {
+          serial: index + 1, nameEn: st.nameEn, fatherEn: st.fatherEn,
+          nameUr: st.nameUr, fatherUr: st.fatherUr, dob: st.dob,
+          className: st.className, madrasahName: st.madrasahName,
+          present, absent, leave, workingDays, percentage: pctVal.toFixed(1) + "%", dayMap
+        };
+      });
+
+      return { students, dates, rows, workingDays };
+    }
+
+    document.getElementById("downloadExcelBtn").addEventListener("click", () => {
+      if (typeof XLSX === "undefined") return alert("এক্সেল লাইব্রেরি লোড হচ্ছে, অনুগ্রহ করে ২ সেকেন্ড পর আবার ক্লিক করুন।");
+      const monthCode = exportMonthSel.value;
+      const yearStr = getSelectedYear();
+      const { dates, rows } = buildAttendanceReportData(yearStr, monthCode);
+      if (rows.length === 0) return alert(`${yearStr} সালের এই ফিল্টারে কোনো ছাত্রের ডাটা নেই।`);
+
+      const sheetData = rows.map(r => {
+        const obj = {
+          "SL": r.serial, "Year": yearStr, "Student Name (EN)": r.nameEn,
+          "Father Name (EN)": r.fatherEn, "Student Name (UR)": r.nameUr,
+          "Father Name (UR)": r.fatherUr, "DOB": r.dob, "Class": r.className,
+          "Madrasah": r.madrasahName, "Present": r.present, "Absent": r.absent,
+          "Leave": r.leave, "Class Days": r.workingDays, "Attendance %": r.percentage
+        };
+        dates.forEach(d => { obj[d] = r.dayMap[d]; });
+        return obj;
+      });
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(sheetData);
+      const sheetTitle = monthCode === "ALL_12" ? `12_Months_${yearStr}` : `M_${monthCode}_${yearStr}`;
+      XLSX.utils.book_append_sheet(wb, ws, sheetTitle.slice(0, 31));
+      XLSX.writeFile(wb, `JTM_Attendance_${yearStr}_${monthCode === "ALL_12" ? "12_Months" : "Month_" + monthCode}.xlsx`);
+      exportModal.classList.add("hidden");
+    });
+
+    document.getElementById("downloadPdfBtn").addEventListener("click", () => {
+      const monthCode = exportMonthSel.value;
+      const yearStr = getSelectedYear();
+      const { dates, rows } = buildAttendanceReportData(yearStr, monthCode);
+      if (rows.length === 0) return alert(`${yearStr} সালের এই ফিল্টারে কোনো ছাত্রের ডাটা নেই।`);
+
+      const periodTitle = `${monthLabels[monthCode]} ${yearStr}`;
+      const isFullYear = monthCode === "ALL_12";
+      const printWin = window.open("", "_blank");
+      if (!printWin) return alert("ব্রাউজারে পপ-আপ ব্লক করা থাকতে পারে। অনুগ্রহ করে পপ-আপ চালু করে আবার চেষ্টা করুন।");
+
+      const tableHeadHtml = `
+        <tr>
+          <th>#</th><th>ছাত্রের নাম</th><th>পিতার নাম</th><th>ক্লাস</th><th>মাদ্রাসা</th>
+          <th>উপস্থিত (P)</th><th>অনুপস্থিত (A)</th><th>ছুটি (L)</th><th>পার্সেন্টেজ</th>
+          ${!isFullYear ? dates.map(d => `<th>${d.slice(8, 10)}</th>`).join("") : ""}
+        </tr>
+      `;
+
+      const tableBodyHtml = rows.map(r => `
+        <tr>
+          <td>${r.serial}</td>
+          <td><strong>${r.nameEn}</strong><br/><span style="font-size:12px;">${r.nameUr}</span></td>
+          <td>${r.fatherEn}<br/><span style="font-size:12px;">${r.fatherUr}</span></td>
+          <td>${r.className}</td>
+          <td>${r.madrasahName}</td>
+          <td style="color:#16a34a; font-weight:700;">${r.present}</td>
+          <td style="color:#dc2626; font-weight:700;">${r.absent}</td>
+          <td style="color:#ca8a04; font-weight:700;">${r.leave}</td>
+          <td><strong>${r.percentage}</strong></td>
+          ${!isFullYear ? dates.map(d => `<td>${r.dayMap[d]}</td>`).join("") : ""}
+        </tr>
+      `).join("");
+
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="bn">
+        <head>
+          <meta charset="UTF-8" />
+          <title>JTM BANGLADESH PRESENTATION — হাজিরা রিপোর্ট (${periodTitle})</title>
+          <style>
+            body { font-family: 'Noto Sans Bengali', 'Inter', sans-serif; padding: 20px; color: #0f172a; }
+            .header { text-align: center; border-bottom: 2px solid #0f4c3a; padding-bottom: 10px; margin-bottom: 16px; }
+            .header h1 { font-size: 20px; color: #0f4c3a; margin-bottom: 4px; }
+            .header p { font-size: 13px; color: #475569; }
+            table { width: 100%; border-collapse: collapse; font-size: 11px; }
+            th, td { border: 1px solid #cbd5e1; padding: 6px; text-align: center; }
+            th { background: #f1f5f9; font-weight: 700; }
+            td:nth-child(2), td:nth-child(3), td:nth-child(5) { text-align: left; }
+            .note { margin-top: 12px; font-size: 11px; color: #64748b; }
+            @media print { .no-print { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>JTM BANGLADESH PRESENTATION</h1>
+            <p>ছাত্র হাজিরা হিস্ট্রি ডকুমেন্ট — সময়কাল: <strong>${periodTitle}</strong> | মোট ছাত্র: <strong>${rows.length}</strong> জন</p>
+            <button class="no-print" onclick="window.print()" style="margin-top:8px; padding:8px 16px; background:#0f4c3a; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:600;">PDF হিসেবে সেভ / প্রিন্ট করুন</button>
+          </div>
+          <table>
+            <thead>${tableHeadHtml}</thead>
+            <tbody>${tableBodyHtml}</tbody>
+          </table>
+          <p class="note">চিহ্ন: P = উপস্থিত, A = অনুপস্থিত, L = ছুটি, - = হাজিরা দেওয়া হয়নি। মোবাইলে সেভ করতে প্রিন্ট অপশন থেকে "Save as PDF" নির্বাচন করুন।</p>
+          <script>window.onload = function() { setTimeout(function(){ window.print(); }, 250); };<\/script>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
+      exportModal.classList.add("hidden");
+    });
+
+    // Excel Import (Admin Only)
+    document.getElementById("importExcelBtn").addEventListener("click", async () => {
+      if (session?.role !== "admin") return alert("শুধুমাত্র অ্যাডমিন এক্সেল ফাইল ইমপোর্ট করতে পারবেন।");
+      if (typeof XLSX === "undefined") return alert("এক্সেল লাইব্রেরি লোড হচ্ছে, অনুগ্রহ করে ২ সেকেন্ড পর আবার ক্লিক করুন।");
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+      const fileInput = document.getElementById("excelFileInput");
+      const file = fileInput.files[0];
+      if (!file) return alert("অনুগ্রহ করে প্রথমে একটি এক্সেল ফাইল সিলেক্ট করুন।");
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: "array" });
+        let addedCount = 0;
+
+        workbook.SheetNames.forEach((sheetName) => {
+          const ws = workbook.Sheets[sheetName];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+          const sheetClassRaw = (rows[1] && rows[1][0]) ? String(rows[1][0]).trim() : sheetName.trim();
+          const className = sheetClassRaw || sheetName;
+          if (!yearBucket.classes.includes(className)) yearBucket.classes.push(className);
+
+          for (let r = 5; r < rows.length; r++) {
+            const row = rows[r];
+            if (!row) continue;
+            const nameEn = String(row[1] || "").trim();
+            const nameUr = String(row[2] || "").trim();
+            const fatherEn = String(row[3] || "").trim();
+            const fatherUr = String(row[4] || "").trim();
+            const dd = String(row[5] || "").trim().padStart(2, "0");
+            const mm = String(row[6] || "").trim().padStart(2, "0");
+            const yyyy = String(row[7] || "").trim();
+            const madRaw = String(row[8] || "").trim();
+            if (!nameEn || nameEn.toLowerCase() === "name") continue;
+
+            let dob = "";
+            if (yyyy && dd !== "00" && mm !== "00") dob = `${yyyy}-${mm.slice(-2)}-${dd.slice(-2)}`;
+
+            const madClean = madRaw || "Unspecified Madrasah";
+            const normMad = normalizeKey(madClean);
+            let branch = yearBucket.branches.find(b => normalizeKey(b.name) === normMad);
+            if (!branch) {
+              branch = {
+                id: "br_" + yearStr + "_" + normMad.replace(/[^a-z0-9]/g, "_") + "_" + Math.random().toString(36).slice(2, 6),
+                name: madClean, password: "1234"
+              };
+              yearBucket.branches.push(branch);
+            }
+
+            const isDup = yearBucket.students.some(s =>
+              normalizeKey(s.nameEn) === normalizeKey(nameEn) &&
+              normalizeKey(s.fatherEn) === normalizeKey(fatherEn) &&
+              s.branchId === branch.id &&
+              s.className === className
+            );
+
+            if (!isDup) {
+              yearBucket.students.push({
+                id: "st_" + yearStr + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+                nameEn, fatherEn, nameUr, fatherUr, dob, className,
+                branchId: branch.id, madrasahName: branch.name
+              });
+              addedCount++;
+            }
+          }
+        });
+
+        saveStore();
+        refreshAllDropdowns();
+        applyRoleVisibility();
+        refreshDashboard();
+        fileInput.value = "";
+        alert(`${yearStr} সালে সফলভাবে ${addedCount} জন ছাত্রের ডাটা এক্সেল ফাইল থেকে যুক্ত করা হয়েছে!`);
+      } catch (err) {
+        alert("এক্সেল ফাইল পড়তে সমস্যা হয়েছে: " + err.message);
+      }
+    });
+
+    document.getElementById("attendanceDateInput").addEventListener("change", () => {
+      refreshAllDropdowns();
+      applyRoleVisibility();
+      refreshDashboard();
+    });
+    document.getElementById("madrasahFilterSelect").addEventListener("change", refreshDashboard);
+    document.getElementById("classFilterSelect").addEventListener("change", refreshDashboard);
+
+    // Add Student Modal (Admin adds directly; Sub-admin submits to pendingApplications)
+    const studentModal = document.getElementById("studentModal");
+    document.getElementById("openAddStudentBtn").addEventListener("click", () => {
+      if (!session) return;
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+      if (yearBucket.branches.length === 0) return alert(`${yearStr} সালে আগে অন্তত একটি শাখা (+ Add Branch) তৈরি করুন।`);
+
+      const isSub = session.role === "subadmin";
+      document.getElementById("addStudentYearTitle").textContent = `${yearStr} সাল`;
+      document.getElementById("subadminStudentNotice").classList.toggle("hidden", !isSub);
+      document.getElementById("saveStudentSubmitBtn").textContent = isSub ? "ভর্তির আবেদন পাঠান" : "ছাত্র সংরক্ষণ করুন";
+
+      document.getElementById("stClassSelect").innerHTML = yearBucket.classes.map(c => `<option value="${c}">${c}</option>`).join("");
+
+      const madSel = document.getElementById("stMadrasahSelect");
+      if (isSub) {
+        const matchedBranch = yearBucket.branches.find(b => b.id === session.branchId);
+        madSel.innerHTML = matchedBranch
+          ? `<option value="${matchedBranch.id}">${matchedBranch.name}</option>`
+          : `<option value="${session.branchId}">${session.branchName}</option>`;
+        madSel.value = session.branchId;
+        madSel.disabled = true;
+      } else {
+        madSel.disabled = false;
+        madSel.innerHTML = yearBucket.branches.map(b => `<option value="${b.id}">${b.name}</option>`).join("");
+        const currentMad = document.getElementById("madrasahFilterSelect").value;
+        if (currentMad !== "ALL" && yearBucket.branches.some(b => b.id === currentMad)) {
+          madSel.value = currentMad;
+        }
+      }
+
+      const currentCls = document.getElementById("classFilterSelect").value;
+      if (currentCls !== "ALL" && yearBucket.classes.includes(currentCls)) {
+        document.getElementById("stClassSelect").value = currentCls;
+      }
+
+      studentModal.classList.remove("hidden");
+    });
+    document.getElementById("closeStudentModal").addEventListener("click", () => studentModal.classList.add("hidden"));
+    document.getElementById("cancelStudentModal").addEventListener("click", () => studentModal.classList.add("hidden"));
+
+    document.getElementById("addStudentForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!session) return;
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+
+      const branchId = session.role === "subadmin" ? session.branchId : document.getElementById("stMadrasahSelect").value;
+      const className = document.getElementById("stClassSelect").value;
+      const branchObj = yearBucket.branches.find(b => b.id === branchId);
+      const madrasahName = branchObj ? branchObj.name : (session.branchName || "");
+
+      const record = {
+        id: (session.role === "subadmin" ? "app_" : "st_") + yearStr + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        nameEn: document.getElementById("stNameEn").value.trim(),
+        fatherEn: document.getElementById("stFatherEn").value.trim(),
+        nameUr: document.getElementById("stNameUr").value.trim(),
+        fatherUr: document.getElementById("stFatherUr").value.trim(),
+        dob: document.getElementById("stDob").value,
+        className,
+        branchId,
+        madrasahName,
+        submittedAt: getTodayStr()
+      };
+
+      if (session.role === "admin") {
+        yearBucket.students.push(record);
+        saveStore();
+        e.target.reset();
+        studentModal.classList.add("hidden");
+        refreshDashboard();
+        alert(`"${record.nameEn}" ছাত্রটি সফলভাবে লিস্টে যুক্ত করা হয়েছে!`);
+      } else {
+        yearBucket.pendingApplications.push(record);
+        saveStore();
+        e.target.reset();
+        studentModal.classList.add("hidden");
+        updatePendingBadge();
+        alert(`"${record.nameEn}" ছাত্রের ভর্তির আবেদন অ্যাডমিনের কাছে পাঠানো হয়েছে। অ্যাডমিন এক্সেপ্ট করলে লিস্টে যুক্ত হবে।`);
+      }
+    });
+
+    // Branch Modal
+    const branchModal = document.getElementById("branchModal");
+    document.getElementById("openManageBranchesBtn").addEventListener("click", () => {
+      if (session?.role !== "admin") return;
+      document.getElementById("branchModalYearTitle").textContent = `${getSelectedYear()} সাল`;
+      branchModal.classList.remove("hidden");
+      requestAnimationFrame(() => renderBranchListTable());
+    });
+    document.getElementById("closeBranchModal").addEventListener("click", () => branchModal.classList.add("hidden"));
+
+    document.getElementById("addBranchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+      yearBucket.branches.push({
+        id: "br_" + yearStr + "_" + Date.now(),
+        name: document.getElementById("newBranchName").value.trim(),
+        password: document.getElementById("newBranchPass").value.trim()
+      });
+      saveStore();
+      e.target.reset();
+      refreshAllDropdowns();
+      renderBranchListTable();
+      refreshDashboard();
+      alert(`${yearStr} সালের জন্য নতুন শাখা ও পাসওয়ার্ড যুক্ত হয়েছে!`);
+    });
+
+    // Admin Password Modal
+    const adminPassModal = document.getElementById("adminPasswordModal");
+    document.getElementById("openAdminPasswordBtn").addEventListener("click", () => {
+      if (session?.role !== "admin") return;
+      document.getElementById("changeAdminPassForm").reset();
+      adminPassModal.classList.remove("hidden");
+    });
+    document.getElementById("closeAdminPassModal").addEventListener("click", () => adminPassModal.classList.add("hidden"));
+    document.getElementById("cancelAdminPassModal").addEventListener("click", () => adminPassModal.classList.add("hidden"));
+
+    document.getElementById("changeAdminPassForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const curr = document.getElementById("currentAdminPassInput").value.trim();
+      const next = document.getElementById("newAdminPassInput").value.trim();
+      const conf = document.getElementById("confirmAdminPassInput").value.trim();
+      if (curr !== store.adminAuth.password) return alert("বর্তমান অ্যাডমিন পাসওয়ার্ড সঠিক নয়!");
+      if (next.length < 4) return alert("নতুন পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে।");
+      if (next !== conf) return alert("নতুন পাসওয়ার্ড দুটির মিল নেই!");
+      store.adminAuth.password = next;
+      saveStore();
+      adminPassModal.classList.add("hidden");
+      alert("অ্যাডমিন পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে!");
+    });
+
+    // Card Info Modal
+    const cardInfoModal = document.getElementById("cardInfoModal");
+    document.getElementById("cardBranchSystem").addEventListener("click", () => {
+      document.getElementById("cardInfoTitle").textContent = "শাখা ও ক্লাস ভিত্তিক হাজিরা নিয়ন্ত্রণ";
+      document.getElementById("cardInfoBody").innerHTML = `
+        <p>• <strong>বছরভিত্তিক আলাদা ডাটা:</strong> প্রতিটি সালের (যেমন ২০২৭ বা ২০২৮) শাখা, ছাত্র ও হাজিরা আলাদাভাবে সংরক্ষিত থাকে।</p>
+        <p style="margin-top:8px;">• <strong>পার্সেন্টেজ ও ডকুমেন্ট:</strong> অ্যাডমিন ও সাব-অ্যাডমিন উভয়েই মাস, ১২ মাস বা নির্দিষ্ট মাস/তারিখ থেকে প্রতি পার্সেন্টেজ ও এক্সেল/পিডিএফ ডকুমেন্ট দেখতে ও সেভ করতে পারেন।</p>
+      `;
+      cardInfoModal.classList.remove("hidden");
+    });
+
+    document.getElementById("cardPresentationInfo").addEventListener("click", () => {
+      document.getElementById("cardInfoTitle").textContent = "JTM BANGLADESH PRESENTATION";
+      document.getElementById("cardInfoBody").innerHTML = `
+        <p><strong>JTM BANGLADESH PRESENTATION</strong> পোর্টালের মাধ্যমে বছর ও শাখা ভিত্তিক ছাত্র তথ্য, ভর্তির আবেদন অনুমোদন, মাসিক ক্যালেন্ডার কাস্টমাইজেশন, উপস্থিতির পার্সেন্টেজ ও দৈনিক হাজিরা সুশৃঙ্খলভাবে ব্যবস্থাপনা করা যায়।</p>
+      `;
+      cardInfoModal.classList.remove("hidden");
+    });
+
+    document.getElementById("closeCardInfoModal").addEventListener("click", () => cardInfoModal.classList.add("hidden"));
+    document.getElementById("okCardInfoModal").addEventListener("click", () => cardInfoModal.classList.add("hidden"));
+
+    document.getElementById("attendanceDateInput").value = getTodayStr();
+    refreshAllDropdowns();
+
+
+    // --- Registration Number, Edit, Birato, Notices & Guardian Portal ---
+    const GUARDIAN_SESSION_KEY = "jtm_bd_presentation_guardian_session";
+    const GUARDIAN_NOTIF_QUEUE_KEY = "jtm_bd_presentation_guardian_notif_queue";
+    const NOTICES_STORAGE_KEY = "jtm_bd_presentation_guardian_notices";
+
+    let guardianSession = null;
+    try {
+      const gs = JSON.parse(localStorage.getItem(GUARDIAN_SESSION_KEY));
+      if (gs && gs.regNumber && gs.yearStr) guardianSession = gs;
+    } catch (e) {}
+
+    function persistGuardianSession(gs) {
+      guardianSession = gs;
+      try {
+        if (gs) localStorage.setItem(GUARDIAN_SESSION_KEY, JSON.stringify(gs));
+        else localStorage.removeItem(GUARDIAN_SESSION_KEY);
+      } catch (e) {}
+    }
+
+    function getGuardianNotices() {
+      try {
+        const list = JSON.parse(localStorage.getItem(NOTICES_STORAGE_KEY));
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveGuardianNotices(list) {
+      try {
+        localStorage.setItem(NOTICES_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function showLiveNotificationToast(title, message, statusType = "present") {
+      const existing = document.querySelector(".live-notif-toast");
+      if (existing) existing.remove();
+
+      const toast = document.createElement("div");
+      toast.className = "live-notif-toast " + (statusType === "absent" ? "absent-toast" : statusType === "leave" ? "leave-toast" : "");
+      const statusLabel = statusType === "present" ? "উপস্থিত" : statusType === "absent" ? "অনুপস্থিত" : "ছুটি";
+      toast.innerHTML = `
+        <div class="toast-head">
+          <span>অভিভাবক নোটিফিকেশন • ${statusLabel}</span>
+          <button type="button" style="background:none;border:none;color:#fff;font-weight:700;cursor:pointer;" onclick="this.closest('.live-notif-toast').remove()">✕</button>
+        </div>
+        <div class="toast-title">${title}</div>
+        <div class="toast-msg">${message}</div>
+      `;
+      document.body.appendChild(toast);
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification(title, { body: message }); } catch (e) {}
+      }
+
+      setTimeout(() => {
+        if (toast && toast.parentNode) toast.remove();
+      }, 6500);
+    }
+
+    function pushAttendanceNotificationForStudent(student, dateStr, newStatus) {
+      if (!student || !newStatus) return;
+      const statusMessages = {
+        present: `আজ (${dateStr}) আপনার সন্তান "${student.nameEn}" (${student.className}, রেজিস্ট্রেশন: ${student.regNumber || "N/A"}) ক্লাসে উপস্থিত রয়েছে।`,
+        absent: `সতর্কবার্তা: আজ (${dateStr}) আপনার সন্তান "${student.nameEn}" (${student.className}, রেজিস্ট্রেশন: ${student.regNumber || "N/A"}) ক্লাসে অনুপস্থিত রয়েছে।`,
+        leave: `ছুটির বার্তা: আজ (${dateStr}) আপনার সন্তান "${student.nameEn}" (${student.className}, রেজিস্ট্রেশন: ${student.regNumber || "N/A"}) ছুটিতে রয়েছে।`
+      };
+      const titleMap = {
+        present: "উপস্থিতির নোটিফিকেশন",
+        absent: "অনুপস্থিতির নোটিফিকেশন",
+        leave: "ছুটির নোটিফিকেশন"
+      };
+      const payload = {
+        id: "notif_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        regNumber: normalizeKey(student.regNumber || ""),
+        studentId: student.id,
+        dateStr,
+        status: newStatus,
+        title: titleMap[newStatus] || "হাজিরা নোটিফিকেশন",
+        message: statusMessages[newStatus] || "",
+        createdAt: new Date().toLocaleTimeString("bn-BD")
+      };
+
+      try {
+        const q = JSON.parse(localStorage.getItem(GUARDIAN_NOTIF_QUEUE_KEY)) || [];
+        q.unshift(payload);
+        localStorage.setItem(GUARDIAN_NOTIF_QUEUE_KEY, JSON.stringify(q.slice(0, 60)));
+      } catch (e) {}
+
+      if (guardianSession && normalizeKey(guardianSession.regNumber) === normalizeKey(student.regNumber || "")) {
+        showLiveNotificationToast(payload.title, payload.message, newStatus);
+        if (!document.getElementById("guardianSection").classList.contains("hidden")) {
+          renderGuardianDashboard();
+        }
+      }
+    }
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === GUARDIAN_NOTIF_QUEUE_KEY && e.newValue && guardianSession) {
+        try {
+          const q = JSON.parse(e.newValue) || [];
+          const latest = q[0];
+          if (latest && latest.regNumber === normalizeKey(guardianSession.regNumber)) {
+            showLiveNotificationToast(latest.title, latest.message, latest.status);
+            renderGuardianDashboard();
+          }
+        } catch (err) {}
+      }
+      if (e.key === NOTICES_STORAGE_KEY && guardianSession) {
+        renderGuardianDashboard();
+      }
+    });
+
+    // Helper: get student's active birato record on a given dateStr
+    function getActiveBiratoOnDate(student, dateStr) {
+      if (!student || !student.birato || !dateStr) return null;
+      const b = student.birato;
+      if (!b.active || !b.fromDate) return null;
+      if (dateStr >= b.fromDate) {
+        return b;
+      }
+      return null;
+    }
+
+    // Birato Modal Logic (Admin Only)
+    const biratoModal = document.getElementById("biratoReasonModal");
+    function openBiratoModalForStudent(studentId, effectiveDate) {
+      if (session?.role !== "admin") return;
+      const yearBucket = ensureYearBucket(getSelectedYear());
+      const st = yearBucket.students.find(s => s.id === studentId);
+      if (!st) return;
+
+      document.getElementById("biratoStudentIdInput").value = st.id;
+      document.getElementById("biratoEffectiveDateInput").value = effectiveDate;
+      document.getElementById("biratoDateDisplay").value = `${effectiveDate} এবং এর পরবর্তী সকল তারিখ`;
+      document.getElementById("biratoStudentSummary").innerHTML = `ছাত্র: <strong>${st.nameEn}</strong> | রেজিস্ট্রেশন: <strong>${st.regNumber || "-"}</strong> | ক্লাস: <strong>${st.className}</strong>`;
+      document.getElementById("biratoReasonInput").value = (st.birato && st.birato.reason) ? st.birato.reason : "";
+      biratoModal.classList.remove("hidden");
+      document.getElementById("biratoReasonInput").focus();
+    }
+
+    document.getElementById("closeBiratoModal").addEventListener("click", () => biratoModal.classList.add("hidden"));
+    document.getElementById("cancelBiratoModal").addEventListener("click", () => biratoModal.classList.add("hidden"));
+
+    document.getElementById("biratoReasonForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (session?.role !== "admin") return;
+      const stId = document.getElementById("biratoStudentIdInput").value;
+      const effDate = document.getElementById("biratoEffectiveDateInput").value || getTodayStr();
+      const reason = document.getElementById("biratoReasonInput").value.trim();
+      if (!reason) return alert("বিরত থাকার কারণ লিখুন।");
+
+      const yearBucket = ensureYearBucket(getSelectedYear());
+      const st = yearBucket.students.find(s => s.id === stId);
+      if (!st) return;
+
+      st.birato = {
+        active: true,
+        fromDate: effDate,
+        reason
+      };
+      saveStore();
+      biratoModal.classList.add("hidden");
+      refreshDashboard();
+      alert(`"${st.nameEn}" ছাত্রকে ${effDate} তারিখ থেকে 'বিরত' হিসেবে সেভ করা হয়েছে।`);
+    });
+
+    function clearBiratoFromStudent(studentId) {
+      if (session?.role !== "admin") return;
+      if (!confirm("এই ছাত্রের 'বিরত' স্ট্যাটাস তুলে নিতে চান?")) return;
+      const yearBucket = ensureYearBucket(getSelectedYear());
+      const st = yearBucket.students.find(s => s.id === studentId);
+      if (!st) return;
+      st.birato = null;
+      saveStore();
+      refreshDashboard();
+    }
+
+    // Edit Student Modal Logic (Admin Only)
+    const editStudentModal = document.getElementById("editStudentModal");
+    function openEditStudentModal(studentId) {
+      if (session?.role !== "admin") return;
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+      const st = yearBucket.students.find(s => s.id === studentId);
+      if (!st) return;
+
+      document.getElementById("editStudentIdInput").value = st.id;
+      document.getElementById("editStRegNumber").value = st.regNumber || "";
+      document.getElementById("editStNameEn").value = st.nameEn || "";
+      document.getElementById("editStFatherEn").value = st.fatherEn || "";
+      document.getElementById("editStNameUr").value = st.nameUr || "";
+      document.getElementById("editStFatherUr").value = st.fatherUr || "";
+      document.getElementById("editStDob").value = st.dob || "";
+
+      const clsSel = document.getElementById("editStClassSelect");
+      clsSel.innerHTML = yearBucket.classes.map(c => `<option value="${c}">${c}</option>`).join("");
+      clsSel.value = st.className || yearBucket.classes[0];
+
+      const madSel = document.getElementById("editStMadrasahSelect");
+      madSel.innerHTML = yearBucket.branches.map(b => `<option value="${b.id}">${b.name}</option>`).join("");
+      madSel.value = st.branchId || (yearBucket.branches[0] && yearBucket.branches[0].id) || "";
+
+      editStudentModal.classList.remove("hidden");
+    }
+
+    document.getElementById("closeEditStudentModal").addEventListener("click", () => editStudentModal.classList.add("hidden"));
+    document.getElementById("cancelEditStudentModal").addEventListener("click", () => editStudentModal.classList.add("hidden"));
+
+    document.getElementById("editStudentForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (session?.role !== "admin") return;
+      const yearBucket = ensureYearBucket(getSelectedYear());
+      const stId = document.getElementById("editStudentIdInput").value;
+      const st = yearBucket.students.find(s => s.id === stId);
+      if (!st) return;
+
+      const newBranchId = document.getElementById("editStMadrasahSelect").value;
+      const branchObj = yearBucket.branches.find(b => b.id === newBranchId);
+
+      st.regNumber = document.getElementById("editStRegNumber").value.trim();
+      st.nameEn = document.getElementById("editStNameEn").value.trim();
+      st.fatherEn = document.getElementById("editStFatherEn").value.trim();
+      st.nameUr = document.getElementById("editStNameUr").value.trim();
+      st.fatherUr = document.getElementById("editStFatherUr").value.trim();
+      st.dob = document.getElementById("editStDob").value;
+      st.className = document.getElementById("editStClassSelect").value;
+      st.branchId = newBranchId;
+      st.madrasahName = branchObj ? branchObj.name : st.madrasahName;
+
+      saveStore();
+      editStudentModal.classList.add("hidden");
+      refreshDashboard();
+      alert(`"${st.nameEn}" ছাত্রের তথ্য সফলভাবে আপডেট করা হয়েছে!`);
+    });
+
+    // Admin Notice to Guardians Modal Logic
+    const adminNoticeModal = document.getElementById("adminNoticeModal");
+    function renderAdminPublishedNotices() {
+      const list = getGuardianNotices();
+      const box = document.getElementById("adminPublishedNoticesList");
+      if (!list.length) {
+        box.innerHTML = `<p style="font-size:0.86rem; color:var(--muted);">এখনো কোনো নোটিশ পাবলিশ করা হয়নি।</p>`;
+        return;
+      }
+      box.innerHTML = list.map(n => `
+        <div class="notice-card-item">
+          <div class="notice-meta" style="display:flex; justify-content:space-between; align-items:center;">
+            <span>তারিখ: ${n.date} (${n.time || ""})</span>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteGuardianNotice('${n.id}')">মুছুন</button>
+          </div>
+          <div class="notice-title">${n.title}</div>
+          <div class="notice-body">${n.body}</div>
+        </div>
+      `).join("");
+    }
+
+    function deleteGuardianNotice(noticeId) {
+      if (!confirm("এই নোটিশটি মুছে ফেলতে চান?")) return;
+      const updated = getGuardianNotices().filter(n => n.id !== noticeId);
+      saveGuardianNotices(updated);
+      renderAdminPublishedNotices();
+    }
+
+    document.getElementById("openAdminNoticeBtn").addEventListener("click", () => {
+      if (session?.role !== "admin") return;
+      document.getElementById("publishGuardianNoticeForm").reset();
+      renderAdminPublishedNotices();
+      adminNoticeModal.classList.remove("hidden");
+    });
+    document.getElementById("closeAdminNoticeModal").addEventListener("click", () => adminNoticeModal.classList.add("hidden"));
+
+    document.getElementById("publishGuardianNoticeForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (session?.role !== "admin") return;
+      const title = document.getElementById("noticeTitleInput").value.trim();
+      const body = document.getElementById("noticeBodyInput").value.trim();
+      if (!title || !body) return;
+
+      const list = getGuardianNotices();
+      list.unshift({
+        id: "ntc_" + Date.now(),
+        title,
+        body,
+        date: getTodayStr(),
+        time: new Date().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })
+      });
+      saveGuardianNotices(list);
+      e.target.reset();
+      renderAdminPublishedNotices();
+      alert("নোটিশটি সফলভাবে পাবলিশ করা হয়েছে এবং অভিভাবক প্যানেলে যুক্ত হয়েছে!");
+    });
+
+    // Guardian Login & Dashboard Logic
+    function findStudentByRegNumber(regPass) {
+      const normPass = normalizeKey(regPass);
+      if (!normPass) return null;
+      const preferredYear = getSelectedYear();
+      const yearsObj = store.years || {};
+      const orderedYears = [preferredYear, ...Object.keys(yearsObj).filter(y => y !== preferredYear)];
+
+      for (const y of orderedYears) {
+        const bucket = yearsObj[y];
+        if (!bucket || !Array.isArray(bucket.students)) continue;
+        const found = bucket.students.find(st => normalizeKey(st.regNumber || "") === normPass);
+        if (found) return { student: found, yearStr: y };
+      }
+      return null;
+    }
+
+    document.getElementById("guardianLoginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const regInput = document.getElementById("guardianRegPassInput").value.trim();
+      if ("Notification" in window && Notification.permission === "default") {
+        try { Notification.requestPermission(); } catch (err) {}
+      }
+
+      const match = findStudentByRegNumber(regInput);
+      if (!match) {
+        return alert("এই রেজিস্ট্রেশন নাম্বার দিয়ে কোনো ছাত্র খুঁজে পাওয়া যায়নি! সঠিক রেজিস্ট্রেশন নাম্বার লিখুন।");
+      }
+
+      persistGuardianSession({
+        regNumber: match.student.regNumber,
+        yearStr: match.yearStr
+      });
+      document.getElementById("guardianRegPassInput").value = "";
+      openGuardianPortal();
+    });
+
+    function openGuardianPortal() {
+      if (!guardianSession) return;
+      const match = findStudentByRegNumber(guardianSession.regNumber);
+      if (!match) {
+        persistGuardianSession(null);
+        return;
+      }
+
+      document.getElementById("loginSection").classList.add("hidden");
+      document.getElementById("dashboardSection").classList.add("hidden");
+      document.getElementById("guardianSection").classList.remove("hidden");
+      document.getElementById("headerUserArea").classList.remove("hidden");
+
+      const gDateInp = document.getElementById("guardianDateInput");
+      if (!gDateInp.value) gDateInp.value = getTodayStr();
+      const mPart = gDateInp.value.split("-")[1];
+      if (mPart && monthLabels[mPart]) {
+        document.getElementById("guardianMonthSelect").value = mPart;
+      }
+
+      renderGuardianDashboard();
+    }
+
+    function renderGuardianDashboard() {
+      if (!guardianSession) return;
+      const match = findStudentByRegNumber(guardianSession.regNumber);
+      if (!match) return;
+
+      const st = match.student;
+      const yearStr = match.yearStr;
+      document.getElementById("userRoleBadge").textContent = `অভিভাবক প্যানেল • রেজিস্ট্রেশন: ${st.regNumber}`;
+
+      // 1. Student Details Card at top
+      document.getElementById("guardianStudentCard").innerHTML = `
+        <h2>
+          <span>ছাত্রের প্রোফাইল ও তথ্য</span>
+          <span class="badge" style="background:rgba(255,255,255,0.2); color:#fff;">সাল: ${yearStr}</span>
+        </h2>
+        <div class="guardian-info-grid">
+          <div class="guardian-info-item">
+            <span>ছাত্রের নাম (EN / اردو)</span>
+            <strong>${st.nameEn} • <span class="urdu-text">${st.nameUr || ""}</span></strong>
+          </div>
+          <div class="guardian-info-item">
+            <span>পিতার নাম (EN / اردو)</span>
+            <strong>${st.fatherEn} • <span class="urdu-text">${st.fatherUr || ""}</span></strong>
+          </div>
+          <div class="guardian-info-item">
+            <span>রেজিস্ট্রেশন নাম্বার</span>
+            <strong>${st.regNumber}</strong>
+          </div>
+          <div class="guardian-info-item">
+            <span>জন্ম তারিখ</span>
+            <strong>${st.dob || "-"}</strong>
+          </div>
+          <div class="guardian-info-item">
+            <span>ক্লাস</span>
+            <strong>${st.className}</strong>
+          </div>
+          <div class="guardian-info-item">
+            <span>মাদ্রাসার নাম</span>
+            <strong>${st.madrasahName}</strong>
+          </div>
+        </div>
+      `;
+
+      // 2. Large Today / Selected Date Status Box
+      const selectedDate = document.getElementById("guardianDateInput").value || getTodayStr();
+      const dayStatus = store.attendance[`${selectedDate}_${st.id}`] || "";
+      const biratoInfo = getActiveBiratoOnDate(st, selectedDate);
+
+      let heroStatusText = "এখনও হাজিরা দেওয়া হয়নি";
+      let heroColor = "#475569";
+      let heroDesc = `${selectedDate} তারিখের হাজিরা এখনো রেকর্ড করা হয়নি। হাজিরা লাগানোর সাথে সাথেই এখানে ও নোটিফিকেশনে আপডেট দেখাবে।`;
+
+      if (biratoInfo) {
+        heroStatusText = `বিরত (কারণ: ${biratoInfo.reason})`;
+        heroColor = "#16a34a";
+        heroDesc = `${biratoInfo.fromDate} তারিখ থেকে ছাত্রটি বিরত রয়েছে।`;
+      } else if (dayStatus === "present") {
+        heroStatusText = "উপস্থিত (Present)";
+        heroColor = "#16a34a";
+        heroDesc = `${selectedDate} তারিখে আপনার সন্তান "${st.nameEn}" মাদ্রাসায় উপস্থিত ছিল।`;
+      } else if (dayStatus === "absent") {
+        heroStatusText = "অনুপস্থিত (Absent)";
+        heroColor = "#dc2626";
+        heroDesc = `${selectedDate} তারিখে আপনার সন্তান "${st.nameEn}" মাদ্রাসায় অনুপস্থিত ছিল।`;
+      } else if (dayStatus === "leave") {
+        heroStatusText = "ছুটি (Leave)";
+        heroColor = "#ca8a04";
+        heroDesc = `${selectedDate} তারিখে আপনার সন্তান "${st.nameEn}" ছুটিতে ছিল।`;
+      }
+
+      document.getElementById("guardianTodayHero").innerHTML = `
+        <div style="font-size:0.86rem; font-weight:700; color:var(--muted);">নির্বাচিত দিনের হাজিরা (${selectedDate})</div>
+        <div class="hero-status" style="color:${heroColor};">${heroStatusText}</div>
+        <p style="font-size:0.94rem; color:#334155;">${heroDesc}</p>
+      `;
+
+      // 3. Notices List & Badge
+      const notices = getGuardianNotices();
+      document.getElementById("guardianNoticeBadge").textContent = notices.length;
+      const noticesBox = document.getElementById("guardianNoticesList");
+      if (!notices.length) {
+        noticesBox.innerHTML = `<p style="font-size:0.9rem; color:var(--muted);">বর্তমানে কোনো নতুন নোটিশ নেই।</p>`;
+      } else {
+        noticesBox.innerHTML = notices.map(n => `
+          <div class="notice-card-item">
+            <div class="notice-meta">তারিখ: ${n.date} ${n.time ? "• সময়: " + n.time : ""}</div>
+            <div class="notice-title">${n.title}</div>
+            <div class="notice-body">${n.body}</div>
+          </div>
+        `).join("");
+      }
+
+      // 4. Monthly History (Supports back/previous months easily)
+      const histYear = (selectedDate.split("-")[0]) || yearStr;
+      const histMonth = document.getElementById("guardianMonthSelect").value || "01";
+      const yInt = parseInt(histYear, 10);
+      const mInt = parseInt(histMonth, 10);
+      const daysInMonth = new Date(yInt, mInt, 0).getDate();
+      const banglaWeekdays = ["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"];
+
+      document.getElementById("guardianHistoryHeading").textContent = `${monthLabels[histMonth]} ${histYear} — মাসিক হাজিরা হিস্ট্রি`;
+
+      let pTotal = 0, aTotal = 0, lTotal = 0;
+      const rowsHtml = [];
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dd = String(d).padStart(2, "0");
+        const dateStr = `${histYear}-${histMonth}-${dd}`;
+        const wkName = banglaWeekdays[new Date(yInt, mInt - 1, d).getDay()];
+        const stStatus = store.attendance[`${dateStr}_${st.id}`] || "";
+        const bActive = getActiveBiratoOnDate(st, dateStr);
+
+        let badgeHtml = `<span class="badge" style="background:#f1f5f9; color:#64748b;">হাজিরা নেই</span>`;
+        let detailMsg = "কোনো হাজিরা দেওয়া হয়নি";
+
+        if (bActive) {
+          badgeHtml = `<span class="badge" style="background:#dcfce7; color:#166534;">বিরত</span>`;
+          detailMsg = `কারণ: ${bActive.reason}`;
+        } else if (stStatus === "present") {
+          pTotal++;
+          badgeHtml = `<span class="badge" style="background:#dcfce7; color:#166534;">উপস্থিত</span>`;
+          detailMsg = "ক্লাসে উপস্থিত ছিলেন";
+        } else if (stStatus === "absent") {
+          aTotal++;
+          badgeHtml = `<span class="badge" style="background:#fee2e2; color:#991b1b;">অনুপস্থিত</span>`;
+          detailMsg = "ক্লাসে অনুপস্থিত ছিলেন";
+        } else if (stStatus === "leave") {
+          lTotal++;
+          badgeHtml = `<span class="badge" style="background:#fef3c7; color:#92400e;">ছুটি</span>`;
+          detailMsg = "ছুটিতে ছিলেন";
+        }
+
+        rowsHtml.push(`
+          <tr>
+            <td><strong>${dateStr}</strong></td>
+            <td>${wkName}</td>
+            <td>${badgeHtml}</td>
+            <td style="font-size:0.85rem; color:#334155;">${detailMsg}</td>
+          </tr>
+        `);
+      }
+
+      document.getElementById("guardianMonthSummaryText").textContent =
+        `উপস্থিত: ${pTotal} দিন | অনুপস্থিত: ${aTotal} দিন | ছুটি: ${lTotal} দিন`;
+      document.getElementById("guardianHistoryTableBody").innerHTML = rowsHtml.join("");
+    }
+
+    document.getElementById("guardianDateInput").addEventListener("change", () => {
+      const val = document.getElementById("guardianDateInput").value;
+      if (val && val.split("-")[1]) {
+        const mPart = val.split("-")[1];
+        if (monthLabels[mPart]) document.getElementById("guardianMonthSelect").value = mPart;
+      }
+      renderGuardianDashboard();
+    });
+
+    document.getElementById("guardianMonthSelect").addEventListener("change", renderGuardianDashboard);
+
+    document.getElementById("guardianViewNoticesBtn").addEventListener("click", () => {
+      const heading = document.getElementById("guardianNoticesHeading");
+      if (heading) heading.scrollIntoView({ behavior: "smooth" });
+    });
+
+    // Ensure Logout clears Guardian session too
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      persistGuardianSession(null);
+      document.getElementById("guardianSection").classList.add("hidden");
+    }, true);
+
+    // Override refreshDashboard to include RegNumber, Birato column & Edit button, and trigger notifications on attendance
+    const _origRefreshDashboard = refreshDashboard;
+    refreshDashboard = function () {
+      if (!session) return;
+      const selectedDate = document.getElementById("attendanceDateInput").value || getTodayStr();
+      const yearStr = getSelectedYear();
+      ensureYearBucket(yearStr);
+      updatePendingBadge();
+
+      document.getElementById("selectedDateLabel").textContent = `তারিখ: ${selectedDate} (সাল: ${yearStr})`;
+      document.getElementById("excelTargetYearLabel").textContent = yearStr;
+
+      const canEdit = session.role === "admin" || isWithinLast7Days(selectedDate);
+      const banner = document.getElementById("permissionBanner");
+      if (session.role === "admin") {
+        banner.className = "alert alert-info";
+        banner.textContent = `অ্যাডমিন প্যানেল (${yearStr} সাল): ছাত্রদের রেজিস্ট্রেশন নাম্বারসহ ডাটা দেখা, এডিট করা, বিরত মার্ক করা এবং ভর্তির আবেদন অনুমোদন করা যাবে।`;
+      } else if (canEdit) {
+        banner.className = "alert alert-info";
+        banner.textContent = `শাখা প্যানেল (${yearStr} সাল • ${session.branchName}): আপনার শাখার ছাত্রদের রেজিস্ট্রেশন নাম্বার ও হাজিরা দেখা যাবে। অ্যাডমিন বিরত করলে বা অন্য মাদ্রাসায় বদলি করলে তা আপডেট হবে।`;
+      } else {
+        banner.className = "alert alert-warn";
+        banner.textContent = `লক করা তারিখ (${selectedDate}): ৭ দিনের পুরোনো তারিখের হাজিরা সাব-অ্যাডমিন পরিবর্তন করতে পারবেন না।`;
+      }
+
+      const list = getFilteredStudents();
+      const tbody = document.getElementById("studentTableBody");
+      let pCount = 0, aCount = 0, lCount = 0;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding:22px; color:var(--muted);">${yearStr} সালের এই ফিল্টার/তারিখে কোনো ছাত্রের ডাটা নেই।</td></tr>`;
+        currentStats = { total: 0, present: 0, absent: 0, leave: 0 };
+        renderStatsDOM();
+        return;
+      }
+
+      const isAdmin = session.role === "admin";
+      const rowsHtml = new Array(list.length);
+
+      for (let i = 0; i < list.length; i++) {
+        const st = list[i];
+        const status = store.attendance[`${selectedDate}_${st.id}`] || "";
+        const biratoActive = getActiveBiratoOnDate(st, selectedDate);
+
+        if (!biratoActive) {
+          if (status === "present") pCount++;
+          else if (status === "absent") aCount++;
+          else if (status === "leave") lCount++;
+        }
+
+        const attDisabledAttr = (canEdit && !biratoActive) ? "" : "disabled";
+
+        let biratoCellHtml = "";
+        if (isAdmin) {
+          if (biratoActive) {
+            biratoCellHtml = `
+              <div style="display:flex; flex-direction:column; gap:3px; align-items:flex-start;">
+                <div style="display:flex; gap:4px; align-items:center;">
+                  <button type="button" class="birato-btn active" onclick="openBiratoModalForStudent('${st.id}', '${selectedDate}')">বিরত ✓</button>
+                  <button type="button" class="btn btn-outline btn-sm" style="padding:2px 6px; font-size:0.7rem;" onclick="clearBiratoFromStudent('${st.id}')">বাতিল</button>
+                </div>
+                <span class="birato-reason-pill" title="${biratoActive.reason}">কারণ: ${biratoActive.reason}</span>
+              </div>
+            `;
+          } else {
+            biratoCellHtml = `
+              <button type="button" class="birato-btn" onclick="openBiratoModalForStudent('${st.id}', '${selectedDate}')">বিরত</button>
+            `;
+          }
+        } else {
+          biratoCellHtml = biratoActive
+            ? `<span class="birato-locked-tag" title="${biratoActive.reason}">বিরত (${biratoActive.reason})</span>`
+            : `<span style="color:var(--muted); font-size:0.76rem;">-</span>`;
+        }
+
+        const adminActionCell = isAdmin ? `
+          <td class="col-action" style="white-space:nowrap;">
+            <div style="display:flex; gap:4px; justify-content:center;">
+              <button type="button" class="btn btn-info btn-sm" onclick="openEditStudentModal('${st.id}')">এডিট</button>
+              <button type="button" class="btn btn-danger btn-sm" data-delid="${st.id}">মুছুন</button>
+            </div>
+          </td>
+        ` : "";
+
+        rowsHtml[i] = `
+          <tr id="row_${st.id}">
+            <td class="col-serial">${i + 1}</td>
+            <td class="col-att">
+              <div class="att-group" data-stid="${st.id}">
+                <button type="button" ${attDisabledAttr} data-status="present" class="att-btn present ${status === 'present' ? 'active' : ''}">উপস্থিত</button>
+                <button type="button" ${attDisabledAttr} data-status="absent" class="att-btn absent ${status === 'absent' ? 'active' : ''}">অনুপস্থিত</button>
+                <button type="button" ${attDisabledAttr} data-status="leave" class="att-btn leave ${status === 'leave' ? 'active' : ''}">ছুটি</button>
+              </div>
+            </td>
+            <td class="col-class"><strong>${st.regNumber || "-"}</strong></td>
+            <td class="col-name-en">${st.nameEn}</td>
+            <td class="col-father-en">${st.fatherEn}</td>
+            <td class="col-urdu urdu-text">${st.nameUr}</td>
+            <td class="col-urdu urdu-text">${st.fatherUr}</td>
+            <td class="col-dob">${st.dob}</td>
+            <td class="col-class"><span class="badge" style="background:#fef3c7; color:#92400e;">${st.className}</span></td>
+            <td class="col-madrasah">${st.madrasahName}</td>
+            <td class="col-action">${biratoCellHtml}</td>
+            ${adminActionCell}
+          </tr>
+        `;
+      }
+
+      tbody.innerHTML = rowsHtml.join("");
+      currentStats = { total: list.length, present: pCount, absent: aCount, leave: lCount };
+      renderStatsDOM();
+    };
+
+    // Intercept attendance button clicks to enforce birato & fire notifications
+    document.getElementById("studentTableBody").addEventListener("click", (e) => {
+      const attBtn = e.target.closest(".att-btn");
+      if (!attBtn || attBtn.disabled) return;
+      const group = attBtn.closest(".att-group");
+      const studentId = group.getAttribute("data-stid");
+      const newStatus = attBtn.getAttribute("data-status");
+      const selectedDate = document.getElementById("attendanceDateInput").value || getTodayStr();
+      const yearBucket = ensureYearBucket(getSelectedYear());
+      const st = yearBucket.students.find(s => s.id === studentId);
+
+      if (st && getActiveBiratoOnDate(st, selectedDate)) {
+        alert("এই ছাত্রটি এই তারিখ থেকে 'বিরত' মার্ক করা আছে, তাই হাজিরা লাগানো যাবে না।");
+        return;
+      }
+
+      if (st) {
+        pushAttendanceNotificationForStudent(st, selectedDate, newStatus);
+      }
+    }, true);
+
+    // Save regNumber when adding student (Admin or Sub-admin)
+    document.getElementById("addStudentForm").addEventListener("submit", () => {
+      const regVal = (document.getElementById("stRegNumber")?.value || "").trim();
+      const yearBucket = ensureYearBucket(getSelectedYear());
+      if (session?.role === "admin") {
+        const lastSt = yearBucket.students[yearBucket.students.length - 1];
+        if (lastSt && !lastSt.regNumber) lastSt.regNumber = regVal;
+      } else {
+        const lastApp = yearBucket.pendingApplications[yearBucket.pendingApplications.length - 1];
+        if (lastApp && !lastApp.regNumber) lastApp.regNumber = regVal;
+      }
+      saveStore();
+    }, true);
+
+    // Enhance Excel Import to read Registration Number column (supports complete_fnl_with_registration_numbers.xlsx & standard sheets)
+    const origImportBtn = document.getElementById("importExcelBtn");
+    const clonedImportBtn = origImportBtn.cloneNode(true);
+    origImportBtn.parentNode.replaceChild(clonedImportBtn, origImportBtn);
+
+    clonedImportBtn.addEventListener("click", async () => {
+      if (session?.role !== "admin") return alert("শুধুমাত্র অ্যাডমিন এক্সেল ফাইল ইমপোর্ট করতে পারবেন।");
+      if (typeof XLSX === "undefined") return alert("এক্সেল লাইব্রেরি লোড হচ্ছে, অনুগ্রহ করে ২ সেকেন্ড পর আবার ক্লিক করুন।");
+      const yearStr = getSelectedYear();
+      const yearBucket = ensureYearBucket(yearStr);
+      const fileInput = document.getElementById("excelFileInput");
+      const file = fileInput.files[0];
+      if (!file) return alert("অনুগ্রহ করে প্রথমে একটি এক্সেল ফাইল সিলেক্ট করুন।");
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: "array" });
+        let addedCount = 0;
+
+        workbook.SheetNames.forEach((sheetName) => {
+          const ws = workbook.Sheets[sheetName];
+          const jsonRows = XLSX.utils.sheet_to_json(ws, { defval: "" });
+          const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+          const sheetClassRaw = (rawRows[1] && rawRows[1][0]) ? String(rawRows[1][0]).trim() : sheetName.trim();
+          const className = sheetClassRaw || sheetName;
+          if (!yearBucket.classes.includes(className)) yearBucket.classes.push(className);
+
+          // Case A: Keyed objects with explicit Registration / Reg column
+          if (jsonRows.length > 0 && typeof jsonRows[0] === "object") {
+            const keys = Object.keys(jsonRows[0]);
+            const regKey = keys.find(k => /reg|রেজিস্ট্রেশন|registration/i.test(k));
+            const nameEnKey = keys.find(k => /student.*name.*en|name.*en|^name$/i.test(k)) || keys[1];
+            const nameUrKey = keys.find(k => /name.*ur|اردو|urdu/i.test(k)) || keys[2];
+            const fatherEnKey = keys.find(k => /father.*en/i.test(k)) || keys[3];
+            const fatherUrKey = keys.find(k => /father.*ur/i.test(k)) || keys[4];
+            const madKey = keys.find(k => /madrasah|branch|মাদ্রাসা/i.test(k)) || keys[8];
+
+            if (regKey) {
+              jsonRows.forEach((obj, idx) => {
+                const nameEn = String(obj[nameEnKey] || "").trim();
+                const regNumber = String(obj[regKey] || "").trim() || `REG-${yearStr}-${idx + 1}`;
+                if (!nameEn || nameEn.toLowerCase() === "name") return;
+                const nameUr = String(obj[nameUrKey] || "").trim();
+                const fatherEn = String(obj[fatherEnKey] || "").trim();
+                const fatherUr = String(obj[fatherUrKey] || "").trim();
+                const madClean = String(obj[madKey] || "").trim() || "Unspecified Madrasah";
+                const normMad = normalizeKey(madClean);
+
+                let branch = yearBucket.branches.find(b => normalizeKey(b.name) === normMad);
+                if (!branch) {
+                  branch = {
+                    id: "br_" + yearStr + "_" + normMad.replace(/[^a-z0-9]/g, "_") + "_" + Math.random().toString(36).slice(2, 6),
+                    name: madClean, password: "1234"
+                  };
+                  yearBucket.branches.push(branch);
+                }
+
+                const isDup = yearBucket.students.some(s =>
+                  normalizeKey(s.nameEn) === normalizeKey(nameEn) &&
+                  normalizeKey(s.fatherEn) === normalizeKey(fatherEn) &&
+                  s.branchId === branch.id &&
+                  s.className === className
+                );
+
+                if (!isDup) {
+                  yearBucket.students.push({
+                    id: "st_" + yearStr + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+                    regNumber,
+                    nameEn, fatherEn, nameUr, fatherUr, dob: "",
+                    className, branchId: branch.id, madrasahName: branch.name
+                  });
+                  addedCount++;
+                }
+              });
+              return;
+            }
+          }
+
+          // Case B: Positional rows starting from row 5 (with optional Reg column at index 9 if present)
+          for (let r = 5; r < rawRows.length; r++) {
+            const row = rawRows[r];
+            if (!row) continue;
+            const nameEn = String(row[1] || "").trim();
+            const nameUr = String(row[2] || "").trim();
+            const fatherEn = String(row[3] || "").trim();
+            const fatherUr = String(row[4] || "").trim();
+            const dd = String(row[5] || "").trim().padStart(2, "0");
+            const mm = String(row[6] || "").trim().padStart(2, "0");
+            const yyyy = String(row[7] || "").trim();
+            const madRaw = String(row[8] || "").trim();
+            const regRaw = String(row[9] || "").trim();
+            if (!nameEn || nameEn.toLowerCase() === "name") continue;
+
+            let dob = "";
+            if (yyyy && dd !== "00" && mm !== "00") dob = `${yyyy}-${mm.slice(-2)}-${dd.slice(-2)}`;
+
+            const madClean = madRaw || "Unspecified Madrasah";
+            const normMad = normalizeKey(madClean);
+            let branch = yearBucket.branches.find(b => normalizeKey(b.name) === normMad);
+            if (!branch) {
+              branch = {
+                id: "br_" + yearStr + "_" + normMad.replace(/[^a-z0-9]/g, "_") + "_" + Math.random().toString(36).slice(2, 6),
+                name: madClean, password: "1234"
+              };
+              yearBucket.branches.push(branch);
+            }
+
+            const isDup = yearBucket.students.some(s =>
+              normalizeKey(s.nameEn) === normalizeKey(nameEn) &&
+              normalizeKey(s.fatherEn) === normalizeKey(fatherEn) &&
+              s.branchId === branch.id &&
+              s.className === className
+            );
+
+            if (!isDup) {
+              const autoReg = regRaw || `REG-${yearStr}-${yearBucket.students.length + 1}`;
+              yearBucket.students.push({
+                id: "st_" + yearStr + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+                regNumber: autoReg,
+                nameEn, fatherEn, nameUr, fatherUr, dob, className,
+                branchId: branch.id, madrasahName: branch.name
+              });
+              addedCount++;
+            }
+          }
+        });
+
+        saveStore();
+        refreshAllDropdowns();
+        applyRoleVisibility();
+        refreshDashboard();
+        fileInput.value = "";
+        alert(`${yearStr} সালে সফলভাবে ${addedCount} জন ছাত্রের ডাটা (রেজিস্ট্রেশন নাম্বারসহ) যুক্ত করা হয়েছে!`);
+      } catch (err) {
+        alert("ফাইল পড়তে সমস্যা হয়েছে: " + err.message);
+      }
+    });
+
+    // Include Registration Number in Percentage Sheet Table & Exports
+    const pctHeadRow = document.querySelector(".pct-table thead tr");
+    if (pctHeadRow && !pctHeadRow.querySelector(".pct-col-reg")) {
+      const regTh = document.createElement("th");
+      regTh.className = "pct-col-text pct-col-reg";
+      regTh.textContent = "রেজিস্ট্রেশন নং";
+      pctHeadRow.insertBefore(regTh, pctHeadRow.children[2]);
+    }
+
+    const _origRenderPctReport = renderPercentageReport;
+    renderPercentageReport = function () {
+      _origRenderPctReport();
+      const yearStr = getSelectedYear();
+      const monthCode = pctMonthSel.value;
+      const selectedBranchOverride = session?.role === "admin" ? (pctBranchSel.value || "ALL") : session?.branchId;
+      const selectedRange = session?.role === "admin" ? (pctAdminRangeSel.value || "ALL") : "ALL";
+      const rows = buildPercentageSheetRows(yearStr, monthCode, selectedBranchOverride, selectedRange);
+      const tbody = document.getElementById("percentageReportBody");
+      const trList = tbody.querySelectorAll("tr");
+      if (trList.length === rows.length && rows.length > 0) {
+        for (let i = 0; i < rows.length; i++) {
+          const tdReg = document.createElement("td");
+          tdReg.className = "pct-col-text";
+          tdReg.innerHTML = `<strong>${rows[i].st.regNumber || "-"}</strong>`;
+          trList[i].insertBefore(tdReg, trList[i].children[2]);
+        }
+      }
+    };
+
+    if (guardianSession) {
+      openGuardianPortal();
+    }
+
+    if (session && !guardianSession) {
+      openDashboard();
+    }
+
+    // Separate Sub-admin Notice & Guardian Notice feature enhancement
+    (function setupSeparateNotices() {
+      const SUBADMIN_NOTICES_KEY = "jtm_subadmin_notices_v1";
+      const GUARDIAN_NOTICES_KEY = "jtm_guardian_notices_v1";
+
+      function getSubNotices() {
+        try { return JSON.parse(localStorage.getItem(SUBADMIN_NOTICES_KEY)) || []; } catch (e) { return []; }
+      }
+      function setSubNotices(arr) {
+        try { localStorage.setItem(SUBADMIN_NOTICES_KEY, JSON.stringify(arr)); } catch (e) {}
+      }
+      function getGrdNotices() {
+        try { return JSON.parse(localStorage.getItem(GUARDIAN_NOTICES_KEY)) || []; } catch (e) { return []; }
+      }
+      function setGrdNotices(arr) {
+        try { localStorage.setItem(GUARDIAN_NOTICES_KEY, JSON.stringify(arr)); } catch (e) {}
+      }
+
+      const actionRow = document.querySelector("#dashboardSection .action-row");
+      if (actionRow && !document.getElementById("openSubadminNoticeCustomBtn")) {
+        const subBtn = document.createElement("button");
+        subBtn.type = "button";
+        subBtn.id = "openSubadminNoticeCustomBtn";
+        subBtn.className = "btn btn-info hidden";
+        subBtn.textContent = "সাব-অ্যাডমিন নোটিশ";
+
+        const grdBtn = document.createElement("button");
+        grdBtn.type = "button";
+        grdBtn.id = "openGuardianNoticeCustomBtn";
+        grdBtn.className = "btn btn-accent hidden";
+        grdBtn.textContent = "অভিভাবক নোটিশ";
+
+        actionRow.appendChild(subBtn);
+        actionRow.appendChild(grdBtn);
+
+        const modalWrap = document.createElement("div");
+        modalWrap.id = "customRoleNoticeModal";
+        modalWrap.className = "modal-backdrop hidden";
+        modalWrap.innerHTML = `
+          <div class="modal-box" style="max-width:640px;">
+            <div class="panel-header">
+              <h3 id="customRoleNoticeTitle">নোটিশ প্রকাশ করুন</h3>
+              <button type="button" id="closeCustomRoleNoticeModal" class="btn btn-outline">✕</button>
+            </div>
+            <form id="customRoleNoticeForm" style="margin-bottom:16px;">
+              <input type="hidden" id="customRoleNoticeTarget" value="guardian" />
+              <div class="form-group">
+                <label>নোটিশের শিরোনাম *</label>
+                <input type="text" id="customRoleNoticeSubject" placeholder="নোটিশের শিরোনাম লিখুন" required />
+              </div>
+              <div class="form-group">
+                <label>নোটিশের বিস্তারিত বিবরণ *</label>
+                <textarea id="customRoleNoticeBody" rows="4" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-family:inherit;" placeholder="বিস্তারিত নোটিশ লিখুন..." required></textarea>
+              </div>
+              <div style="display:flex; justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary">নোটিশ পাবলিশ করুন</button>
+              </div>
+            </form>
+            <h4 style="margin-bottom:8px; color:var(--primary);">প্রকাশিত নোটিশসমূহ</h4>
+            <div id="customRoleNoticeList" style="max-height:240px; overflow-y:auto;"></div>
+          </div>
+        `;
+        document.body.appendChild(modalWrap);
+
+        const subBoard = document.createElement("div");
+        subBoard.id = "subadminNoticeBoardCard";
+        subBoard.className = "panel hidden";
+        subBoard.style.borderLeft = "5px solid #0284c7";
+        subBoard.innerHTML = `
+          <div class="panel-header">
+            <h3 style="color:#0369a1;">অ্যাডমিনের পক্ষ থেকে সাব-অ্যাডমিন নোটিশ</h3>
+            <span id="subadminNoticeBoardBadge" class="badge" style="background:#e0f2fe; color:#0369a1;">0</span>
+          </div>
+          <div id="subadminNoticeBoardItems"></div>
+        `;
+        const dashSection = document.getElementById("dashboardSection");
+        if (dashSection) dashSection.insertBefore(subBoard, dashSection.firstChild);
+
+        function openRoleNoticeModal(target) {
+          if (session?.role !== "admin") return;
+          document.getElementById("customRoleNoticeTarget").value = target;
+          document.getElementById("customRoleNoticeTitle").textContent =
+            target === "subadmin" ? "সাব-অ্যাডমিনদের জন্য নোটিশ" : "অভিভাবকদের জন্য নোটিশ";
+          renderRoleNoticeList(target);
+          modalWrap.classList.remove("hidden");
+        }
+
+        function renderRoleNoticeList(target) {
+          const list = target === "subadmin" ? getSubNotices() : getGrdNotices();
+          const box = document.getElementById("customRoleNoticeList");
+          if (!list.length) {
+            box.innerHTML = `<p style="font-size:0.86rem; color:var(--muted);">কোনো নোটিশ প্রকাশ করা হয়নি।</p>`;
+            return;
+          }
+          box.innerHTML = list.map(n => `
+            <div style="background:#f8fafc; border:1px solid var(--border); border-left:4px solid ${target === "subadmin" ? "#0284c7" : "var(--accent)"}; border-radius:8px; padding:10px 12px; margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:var(--muted); margin-bottom:4px;">
+                <span>তারিখ: ${n.date}</span>
+                <button type="button" class="btn btn-danger btn-sm" onclick="window.__delRoleNotice('${target}','${n.id}')">মুছুন</button>
+              </div>
+              <div style="font-weight:700; color:#0f172a; margin-bottom:3px;">${n.title}</div>
+              <div style="font-size:0.88rem; color:#334155; white-space:pre-line;">${n.body}</div>
+            </div>
+          `).join("");
+        }
+
+        window.__delRoleNotice = function(target, id) {
+          if (!confirm("এই নোটিশটি মুছে ফেলতে চান?")) return;
+          if (target === "subadmin") setSubNotices(getSubNotices().filter(x => x.id !== id));
+          else setGrdNotices(getGrdNotices().filter(x => x.id !== id));
+          renderRoleNoticeList(target);
+          syncSubadminBoard();
+          syncGuardianNoticesView();
+        };
+
+        subBtn.addEventListener("click", () => openRoleNoticeModal("subadmin"));
+        grdBtn.addEventListener("click", () => openRoleNoticeModal("guardian"));
+        document.getElementById("closeCustomRoleNoticeModal").addEventListener("click", () => modalWrap.classList.add("hidden"));
+
+        document.getElementById("customRoleNoticeForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const target = document.getElementById("customRoleNoticeTarget").value;
+          const title = document.getElementById("customRoleNoticeSubject").value.trim();
+          const body = document.getElementById("customRoleNoticeBody").value.trim();
+          if (!title || !body) return;
+          const item = {
+            id: "rn_" + Date.now(),
+            title,
+            body,
+            date: getTodayStr()
+          };
+          if (target === "subadmin") setSubNotices([item, ...getSubNotices()]);
+          else setGrdNotices([item, ...getGrdNotices()]);
+
+          e.target.reset();
+          renderRoleNoticeList(target);
+          syncSubadminBoard();
+          syncGuardianNoticesView();
+          alert("নোটিশটি সফলভাবে পাবলিশ করা হয়েছে!");
+        });
+
+        function syncSubadminBoard() {
+          const isSub = session?.role === "subadmin";
+          subBoard.classList.toggle("hidden", !isSub);
+          if (!isSub) return;
+          const list = getSubNotices();
+          document.getElementById("subadminNoticeBoardBadge").textContent = list.length;
+          document.getElementById("subadminNoticeBoardItems").innerHTML = list.length
+            ? list.map(n => `
+                <div style="background:#f0f9ff; border:1px solid #bae6fd; border-left:4px solid #0284c7; border-radius:8px; padding:10px 14px; margin-bottom:8px;">
+                  <div style="font-size:0.78rem; color:#0369a1; font-weight:700;">তারিখ: ${n.date}</div>
+                  <div style="font-weight:700; color:#0f172a; margin:3px 0;">${n.title}</div>
+                  <div style="font-size:0.88rem; color:#334155; white-space:pre-line;">${n.body}</div>
+                </div>
+              `).join("")
+            : `<p style="font-size:0.88rem; color:var(--muted);">সাব-অ্যাডমিনদের জন্য কোনো নোটিশ নেই।</p>`;
+        }
+
+        function syncGuardianNoticesView() {
+          const list = getGrdNotices();
+          const badge = document.getElementById("guardianNoticeBadge");
+          if (badge) badge.textContent = list.length;
+          const box = document.getElementById("guardianNoticesList");
+          if (box) {
+            box.innerHTML = list.length
+              ? list.map(n => `
+                  <div style="background:#fffbeb; border:1px solid #fde68a; border-left:4px solid var(--accent); border-radius:8px; padding:10px 14px; margin-bottom:8px;">
+                    <div style="font-size:0.78rem; color:#92400e; font-weight:700;">তারিখ: ${n.date}</div>
+                    <div style="font-weight:700; color:#0f172a; margin:3px 0;">${n.title}</div>
+                    <div style="font-size:0.88rem; color:#334155; white-space:pre-line;">${n.body}</div>
+                  </div>
+                `).join("")
+              : `<p style="font-size:0.88rem; color:var(--muted);">বর্তমানে কোনো নতুন নোটিশ নেই।</p>`;
+          }
+        }
+
+        setInterval(() => {
+          const isAdmin = session?.role === "admin";
+          subBtn.classList.toggle("hidden", !isAdmin);
+          grdBtn.classList.toggle("hidden", !isAdmin);
+          syncSubadminBoard();
+          if (guardianSession) syncGuardianNoticesView();
+        }, 500);
+      }
+    })();
+
+  </script>
+</body>
+</html>
